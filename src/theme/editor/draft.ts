@@ -295,7 +295,12 @@ export function cssVarsDirtyByRail(edits: EditorEdits): Record<string, number> {
     for (const name of Object.keys(edits.cssVars[mode])) {
       if (name.startsWith('--lx-chart-')) bump('charts')
       else if (name.startsWith('--lx-terminal')) bump('terminal')
-      else if (name === '--lx-state-success' || name === '--lx-state-marked' || name === '--lx-on-accent-text')
+      else if (
+        name === '--lx-state-success' ||
+        name === '--lx-state-marked' ||
+        name === '--lx-state-maintenance' ||
+        name === '--lx-on-accent-text'
+      )
         bump('colors')
       else if (name === '--lx-scrim') bump('effects')
       else bump('raw')

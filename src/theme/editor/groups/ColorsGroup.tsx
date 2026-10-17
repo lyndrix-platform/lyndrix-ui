@@ -10,6 +10,7 @@ import type { GroupProps } from './common'
 const EXTRA_COLOR_VARS: { name: string; labelKey: string; label: string }[] = [
   { name: '--lx-state-success', labelKey: 'editor.color.state_success', label: 'Success' },
   { name: '--lx-state-marked', labelKey: 'editor.color.state_marked', label: 'Marked / selected' },
+  { name: '--lx-state-maintenance', labelKey: 'editor.color.state_maintenance', label: 'Maintenance' },
   { name: '--lx-on-accent-text', labelKey: 'editor.color.on_accent', label: 'Text on accent' },
 ]
 

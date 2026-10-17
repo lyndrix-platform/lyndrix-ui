@@ -52,6 +52,7 @@ const COLOUR_VARS: ReadonlySet<string> = new Set([
   '--lx-state-down',
   '--lx-state-paused',
   '--lx-state-unknown',
+  '--lx-state-maintenance',
   '--lx-info',
   '--lx-warning',
 ])

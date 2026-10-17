@@ -68,6 +68,7 @@
      overrides these at runtime, they are the offline/first-paint fallback. */
   --lx-state-success: #10b981;
   --lx-state-marked: #6366f1;
+  --lx-state-maintenance: #a78bfa;
   --lx-chart-1: #8b5cf6;
   --lx-chart-2: #0ea5e9;
   --lx-chart-3: #10b981;
@@ -467,6 +468,13 @@ html.lx-glass-all .lx-card > * {
   background: color-mix(in srgb, var(--lx-state-success) calc(var(--lx-badge-bg-opacity) * 100%), transparent);
   border-color: color-mix(in srgb, var(--lx-state-success) calc(var(--lx-badge-border-opacity) * 100%), transparent);
 }
+/* Maintenance window / override (core API 1.13). The fallback keeps older
+   server payloads (no --lx-state-maintenance) on the paused colour. */
+.lx-badge--maintenance {
+  color: var(--lx-state-maintenance, var(--lx-state-paused));
+  background: color-mix(in srgb, var(--lx-state-maintenance, var(--lx-state-paused)) calc(var(--lx-badge-bg-opacity) * 100%), transparent);
+  border-color: color-mix(in srgb, var(--lx-state-maintenance, var(--lx-state-paused)) calc(var(--lx-badge-border-opacity) * 100%), transparent);
+}
 .lx-badge--accent {
   color: var(--lx-accent);
   background: color-mix(in srgb, var(--lx-accent) 13%, transparent);
@@ -704,6 +712,9 @@ html.lx-glass-all .lx-card > * {
 .lx-status-rail--success {
   background: var(--lx-state-success);
 }
+.lx-status-rail--maintenance {
+  background: var(--lx-state-maintenance, var(--lx-state-paused));
+}
 
 /* Row hover — exposes the .lx-table hover tint as a standalone utility */
 .lx-row-hover {
@@ -830,6 +841,7 @@ html.lx-glass-all .lx-card > * {
      deepened for contrast on light surfaces). */
   --lx-state-success: #059669;
   --lx-state-marked: #4f46e5;
+  --lx-state-maintenance: #7c3aed;
   --lx-chart-1: #7c3aed;
   --lx-chart-2: #0284c7;
   --lx-chart-3: #059669;

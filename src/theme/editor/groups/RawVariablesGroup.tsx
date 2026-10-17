@@ -48,7 +48,7 @@ const SECTIONS: Section[] = [
     kind: 'colour',
     vars: [
       '--lx-state-up', '--lx-state-down', '--lx-state-paused', '--lx-state-unknown',
-      '--lx-state-success', '--lx-state-marked', '--lx-warning',
+      '--lx-state-success', '--lx-state-marked', '--lx-state-maintenance', '--lx-warning',
     ],
   },
   {

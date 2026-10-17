@@ -137,6 +137,7 @@ export const DEFAULT_CSS_VARS: { light: Record<string, string>; dark: Record<str
   dark: {
     '--lx-state-success': '#10b981',
     '--lx-state-marked': '#6366f1',
+    '--lx-state-maintenance': '#a78bfa',
     '--lx-on-accent-text': '#0a0e1a',
     '--lx-scrim': 'rgb(0 0 0 / 0.55)',
     '--lx-terminal-bg': '#050807',
@@ -154,6 +155,7 @@ export const DEFAULT_CSS_VARS: { light: Record<string, string>; dark: Record<str
   light: {
     '--lx-state-success': '#059669',
     '--lx-state-marked': '#4f46e5',
+    '--lx-state-maintenance': '#7c3aed',
     '--lx-on-accent-text': '#0a0e1a',
     '--lx-scrim': 'rgb(0 0 0 / 0.55)',
     '--lx-terminal-bg': '#050807',
