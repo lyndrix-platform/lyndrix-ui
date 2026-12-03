@@ -81,7 +81,6 @@ export async function apiFetch<T = unknown>(path: string, options: FetchOptions 
     const ms = Math.round(now() - t0)
     const aborted = (err as Error)?.name === 'AbortError'
     if (debugOn()) {
-      // eslint-disable-next-line no-console
       console.warn(`[api] ${method} ${path} → ${aborted ? `TIMEOUT ${REQUEST_TIMEOUT_MS}ms` : 'NETWORK ERR'} (${ms}ms)`, err)
     }
     throw new Error(
@@ -92,7 +91,6 @@ export async function apiFetch<T = unknown>(path: string, options: FetchOptions 
   }
 
   if (debugOn()) {
-    // eslint-disable-next-line no-console
     console.debug(`[api] ${method} ${path} → ${res.status} (${Math.round(now() - t0)}ms)`)
   }
 

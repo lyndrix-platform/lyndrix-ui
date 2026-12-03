@@ -37,7 +37,7 @@ export interface PluginModule {
 const moduleCache = new Map<string, PluginModule>()
 
 function safeId(pluginId: string): string {
-  return pluginId.replace(/[.\-]/g, '_')
+  return pluginId.replace(/[.-]/g, '_')
 }
 
 function globalName(pluginId: string): string {

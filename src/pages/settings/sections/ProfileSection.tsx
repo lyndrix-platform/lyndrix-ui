@@ -34,9 +34,12 @@ function MutedNotificationsCard() {
     queryKey: ['me-preferences'],
     queryFn: () => preferencesClient.getPreferences(true),
   })
+  // The endpoint has answered both `{ preferences: { notifications } }` and a
+  // bare `{ notifications }` — accept either shape.
+  type NotifPrefs = { notifications?: { muted_endpoints?: string[] } }
+  const prefsBody = prefs as (NotifPrefs & { preferences?: NotifPrefs }) | undefined
   const muted = new Set<string>(
-    (((prefs as Record<string, any>)?.preferences?.notifications?.muted_endpoints ??
-      (prefs as Record<string, any>)?.notifications?.muted_endpoints) as string[] | undefined) ?? [],
+    prefsBody?.preferences?.notifications?.muted_endpoints ?? prefsBody?.notifications?.muted_endpoints ?? [],
   )
 
   const saveMut = useMutation({
