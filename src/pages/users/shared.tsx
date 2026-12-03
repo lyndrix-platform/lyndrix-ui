@@ -6,6 +6,7 @@ import type { TFunction } from 'i18next'
 import type { PermissionDefOut } from '../../lib/types'
 import type { Origin, RoleDefOut } from './permissionModel'
 import { groupByCategory, matchesQuery } from './permissionModel'
+import ToggleSwitch from '../../components/Switch'
 
 export const inputCls = 'lx-input'
 
@@ -73,40 +74,7 @@ export function SearchInput({
   )
 }
 
-export function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
-  label,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
-  label: string
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      title={label}
-      onClick={() => !disabled && onChange(!checked)}
-      disabled={disabled}
-      className={[
-        'relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-40 shrink-0',
-        checked ? 'bg-[var(--lx-accent)]' : 'bg-[var(--lx-border-soft)]',
-      ].join(' ')}
-    >
-      <span
-        className={[
-          'inline-block h-3.5 w-3.5 transform rounded-full bg-[var(--lx-on-accent-text)] shadow transition-transform duration-200',
-          checked ? 'translate-x-4' : 'translate-x-1',
-        ].join(' ')}
-      />
-    </button>
-  )
-}
+export { ToggleSwitch }
 
 export function StatusLine({ status }: { status: Status }) {
   if (!status) return null
@@ -118,7 +86,7 @@ export function StatusLine({ status }: { status: Status }) {
 }
 
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
-  const dim = { sm: 'w-6 h-6 text-[10px]', md: 'w-7 h-7 text-xs', lg: 'w-10 h-10 text-sm' }[size]
+  const dim = { sm: 'w-6 h-6 text-3xs', md: 'w-7 h-7 text-xs', lg: 'w-10 h-10 text-sm' }[size]
   return (
     <div
       className={`${dim} rounded-full bg-[var(--lx-elevated-glass)] border border-[var(--lx-border-soft)] flex items-center justify-center font-medium text-[var(--lx-accent)] shrink-0`}
@@ -182,7 +150,7 @@ export function Chip({ label, tone, title }: { label: string; tone: ChipTone; ti
   return (
     <span
       title={title ?? label}
-      className={`inline-block max-w-[16rem] truncate px-1.5 py-px rounded-full border text-[10px] font-medium leading-4 ${chipTone[tone]}`}
+      className={`inline-block max-w-[16rem] truncate px-1.5 py-px rounded-full border text-3xs font-medium leading-4 ${chipTone[tone]}`}
     >
       {label}
     </span>
@@ -264,7 +232,7 @@ export function RoleCard({
           {role.description && (
             <p className="text-xs text-[var(--lx-text-muted)] mt-0.5">{role.description}</p>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[10px] text-[var(--lx-text-muted)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-3xs text-[var(--lx-text-muted)]">
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
@@ -300,7 +268,7 @@ export function RoleCard({
                   {held ? 'check' : 'radio_button_unchecked'}
                 </span>
                 <span className="text-[var(--lx-text)]">{labelOf(p)}</span>
-                <span className="font-mono text-[10px] text-[var(--lx-text-muted)] truncate">{p}</span>
+                <span className="font-mono text-3xs text-[var(--lx-text-muted)] truncate">{p}</span>
               </li>
             )
           })}
@@ -358,12 +326,12 @@ export function PermissionRow({
       )}
       <div className="flex-1 min-w-0">
         <p className="text-xs text-[var(--lx-text)] truncate">{perm.label || perm.id}</p>
-        <p className="font-mono text-[10px] text-[var(--lx-text-muted)] truncate">{perm.id}</p>
+        <p className="font-mono text-3xs text-[var(--lx-text-muted)] truncate">{perm.id}</p>
       </div>
       {included && (
         <div className="flex flex-wrap items-center justify-end gap-1 max-w-[50%]">
           {state.direct && (
-            <span className="text-[10px] text-[var(--lx-text-muted)]">{t('users_page.also_label')}</span>
+            <span className="text-3xs text-[var(--lx-text-muted)]">{t('users_page.also_label')}</span>
           )}
           <OriginChips origins={state.origins} />
         </div>

@@ -10,8 +10,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { X, Pause, Play, Server } from 'lucide-react'
+import { Pause, Play, Server } from 'lucide-react'
 import { apiFetch } from '../lib/api'
+import Dialog from './Dialog'
 
 interface LogLine {
   source: string
@@ -93,80 +94,80 @@ export default function LogModal({
     }
   }, [lines.length, live])
 
+  const instanceLabel = t('logs.instance', { defaultValue: 'Instance' })
+  const liveLabel = live ? t('logs.pause', { defaultValue: 'Pause' }) : t('logs.resume', { defaultValue: 'Live' })
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm"
-      onClick={onClose}
+    <Dialog
+      title={
+        <>
+          {t('logs.title', { defaultValue: 'Logs' })}: {title}
+        </>
+      }
+      subtitle={
+        <span className="lx-mono">
+          {source ?? t('logs.all_sources', { defaultValue: 'all sources' })}
+          {data?.answered_by && effective === LOCAL && ` · ${data.answered_by}`}
+        </span>
+      }
+      onClose={onClose}
+      size="xl"
+      divided
+      fill
+      bodyClassName="flex-1 min-h-0 flex flex-col"
+      headerActions={
+        <>
+          {(storeEnabled || knownInstances.length > 0) && (
+            <label className="inline-flex items-center gap-1.5 text-2xs text-[var(--lx-text-muted)]" title={instanceLabel}>
+              <Server size={13} aria-hidden />
+              <select
+                className="lx-select text-2xs py-1 max-w-[14rem]"
+                aria-label={instanceLabel}
+                value={effective}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                <option value={LOCAL}>{t('logs.local', { defaultValue: 'This instance (live)' })}</option>
+                <option value={ALL}>{t('logs.all_instances', { defaultValue: 'All instances' })}</option>
+                {knownInstances.map((i) => (
+                  <option key={i.instance_id} value={i.instance_id}>
+                    {i.instance_id}{i.alive ? '' : ` (${t('cluster.stale', { defaultValue: 'stale' })})`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={() => setLive((v) => !v)}
+            className="lx-icon-btn"
+            title={liveLabel}
+            aria-label={liveLabel}
+            aria-pressed={!live}
+          >
+            {live ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
+          </button>
+        </>
+      }
     >
       <div
-        className="w-[min(56rem,calc(100vw-24px))] h-[min(75vh,calc(100dvh-24px))] flex flex-col rounded-lg border border-[var(--lx-glass-border)] shadow-[var(--lx-shadow-lg)]"
-        style={{ background: 'var(--lx-surface-glass)', backdropFilter: 'blur(var(--lx-blur-md))' }}
-        onClick={(e) => e.stopPropagation()}
+        ref={scrollRef}
+        className="flex-1 overflow-auto px-4 py-3 lx-mono text-2xs leading-relaxed"
+        style={{ background: 'var(--lx-log-bg)' }}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--lx-border-soft)]">
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[var(--lx-text)] truncate">
-              {t('logs.title', { defaultValue: 'Logs' })}: {title}
-            </h2>
-            <p className="text-[10px] text-[var(--lx-text-muted)] lx-mono truncate">
-              {source ?? t('logs.all_sources', { defaultValue: 'all sources' })}
-              {data?.answered_by && effective === LOCAL && ` · ${data.answered_by}`}
-            </p>
+        {lines.length === 0 && (
+          <p className="text-[var(--lx-text-muted)]">
+            {effective === LOCAL
+              ? t('logs.empty', { defaultValue: 'No log lines captured for this source yet.' })
+              : t('logs.empty_store', { defaultValue: 'No stored log lines for this selection yet.' })}
+          </p>
+        )}
+        {lines.map((l, i) => (
+          <div key={l.id ?? i} className="whitespace-pre-wrap break-all" style={{ color: LEVEL_COLOR[l.level] ?? 'var(--lx-log-fg)' }}>
+            {showInstance && l.instance && <span className="text-[var(--lx-text-muted)]">[{l.instance}] </span>}
+            {l.message}
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {(storeEnabled || knownInstances.length > 0) && (
-              <label className="inline-flex items-center gap-1 text-[11px] text-[var(--lx-text-muted)]" title={t('logs.instance', { defaultValue: 'Instance' })}>
-                <Server size={13} />
-                <select
-                  className="lx-input text-[11px] py-0.5 max-w-[14rem]"
-                  value={effective}
-                  onChange={(e) => setSelected(e.target.value)}
-                >
-                  <option value={LOCAL}>{t('logs.local', { defaultValue: 'This instance (live)' })}</option>
-                  <option value={ALL}>{t('logs.all_instances', { defaultValue: 'All instances' })}</option>
-                  {knownInstances.map((i) => (
-                    <option key={i.instance_id} value={i.instance_id}>
-                      {i.instance_id}{i.alive ? '' : ` (${t('cluster.stale', { defaultValue: 'stale' })})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <button
-              onClick={() => setLive((v) => !v)}
-              className="p-1.5 rounded text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
-              title={live ? t('logs.pause', { defaultValue: 'Pause' }) : t('logs.resume', { defaultValue: 'Live' })}
-            >
-              {live ? <Pause size={15} /> : <Play size={15} />}
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-auto px-4 py-3 lx-mono text-[11px] leading-relaxed"
-          style={{ background: 'var(--lx-log-bg)' }}
-        >
-          {lines.length === 0 && (
-            <p className="text-[var(--lx-text-muted)]">
-              {effective === LOCAL
-                ? t('logs.empty', { defaultValue: 'No log lines captured for this source yet.' })
-                : t('logs.empty_store', { defaultValue: 'No stored log lines for this selection yet.' })}
-            </p>
-          )}
-          {lines.map((l, i) => (
-            <div key={l.id ?? i} className="whitespace-pre-wrap break-all" style={{ color: LEVEL_COLOR[l.level] ?? 'var(--lx-log-fg)' }}>
-              {showInstance && l.instance && <span className="text-[var(--lx-text-muted)]">[{l.instance}] </span>}
-              {l.message}
-            </div>
-          ))}
-        </div>
+        ))}
       </div>
-    </div>
+    </Dialog>
   )
 }

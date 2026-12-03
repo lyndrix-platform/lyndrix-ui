@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { RefreshCw, ArrowUpCircle, Trash2, Check, Package, Settings, Activity, ScrollText } from 'lucide-react'
+import { RefreshCw, ArrowUpCircle, Trash2, Check, Package, Plus, Settings, ChevronDown, Activity, ScrollText } from 'lucide-react'
+import Dialog from '../components/Dialog'
+import PageHeader from '../components/PageHeader'
+import { ErrorBlock, LoadingBlock } from '../components/PageState'
 import LogModal from '../components/LogModal'
+import Switch from '../components/Switch'
+import Tabs from '../components/Tabs'
 import { apiFetch } from '../lib/api'
 import { toast } from '../lib/toast'
 import { getPluginIcon } from '../lib/icons'
+import { pluginStatusLabel, pluginStatusTone, STATUS_TONE_COLOR } from '../lib/pluginStatus'
 import type { PluginOut, MarketplacePlugin } from '../lib/types'
 import PluginSettingsModal from '../components/PluginSettingsModal'
 import PluginOperationsBar from '../components/PluginOperationsBar'
@@ -15,84 +21,16 @@ import PluginOperationsBar from '../components/PluginOperationsBar'
 
 const inputCls = 'lx-input'
 
-// ─── Tabs ─────────────────────────────────────────────────────────────────────
-
-function Tabs({
-  tabs,
-  active,
-  onChange,
-}: {
-  tabs: { id: string; label: string }[]
-  active: string
-  onChange: (id: string) => void
-}) {
-  return (
-    <div className="lx-tabs mb-6">
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => onChange(t.id)}
-          className={`lx-tab ${active === t.id ? 'lx-tab--active' : ''}`}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
 // ─── Status dot ───────────────────────────────────────────────────────────────
 
 function StatusDot({ status }: { status: string }) {
-  const color =
-    status === 'active'
-      ? 'var(--lx-state-up)'
-      : status === 'failed'
-        ? 'var(--lx-state-down)'
-        : status === 'loading'
-          ? 'var(--lx-state-paused)'
-          : 'var(--lx-text-muted)'
+  // Decorative: the status badge on the same card carries the label.
   return (
     <span
       className="inline-block w-2 h-2 rounded-full shrink-0 mt-0.5"
-      style={{ background: color }}
-      title={status}
+      style={{ background: STATUS_TONE_COLOR[pluginStatusTone(status)] }}
+      aria-hidden
     />
-  )
-}
-
-// ─── Toggle switch ────────────────────────────────────────────────────────────
-
-function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
-  label,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
-  label: string
-}) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      onClick={() => !disabled && onChange(!checked)}
-      disabled={disabled}
-      title={label}
-      className={[
-        'relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-40 shrink-0',
-        checked ? 'bg-[var(--lx-accent)]' : 'bg-[var(--lx-border-soft)]',
-      ].join(' ')}
-    >
-      <span
-        className={[
-          'inline-block h-3.5 w-3.5 transform rounded-full bg-[var(--lx-on-accent-text)] shadow transition-transform duration-200',
-          checked ? 'translate-x-4' : 'translate-x-1',
-        ].join(' ')}
-      />
-    </button>
   )
 }
 
@@ -113,15 +51,12 @@ function IconBtn({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className={[
-        'p-1.5 rounded-md transition-colors disabled:opacity-40',
-        variant === 'danger'
-          ? 'text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-lx-state-down/10'
-          : 'text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated-glass)]',
-      ].join(' ')}
+      aria-label={title}
+      className={`lx-icon-btn ${variant === 'danger' ? 'lx-icon-btn--danger' : ''}`}
     >
       {children}
     </button>
@@ -145,20 +80,23 @@ function ConfirmDialog({
 }) {
   const { t } = useTranslation('ui')
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm">
-      <div className="w-full max-w-sm mx-4 p-5 rounded-xl bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] shadow-xl">
-        <h3 className="text-sm font-semibold text-[var(--lx-text)] mb-2">{title}</h3>
-        <p className="text-sm text-[var(--lx-text-muted)] mb-5">{message}</p>
-        <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="lx-btn lx-btn--secondary lx-btn--sm">
+    <Dialog
+      title={title}
+      onClose={onCancel}
+      size="sm"
+      footer={
+        <>
+          <button type="button" onClick={onCancel} className="lx-btn lx-btn--secondary" data-autofocus>
             {t('plugins_page.cancel')}
           </button>
-          <button onClick={onConfirm} disabled={loading} className="lx-btn lx-btn--danger lx-btn--sm">
+          <button type="button" onClick={onConfirm} disabled={loading} className="lx-btn lx-btn--danger">
             {loading ? t('plugins_page.please_wait') : t('plugins_page.confirm')}
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="text-sm text-[var(--lx-text-muted)]">{message}</p>
+    </Dialog>
   )
 }
 
@@ -167,6 +105,7 @@ function ConfirmDialog({
 function InstallDialog({ initialRepoUrl = '', onClose }: { initialRepoUrl?: string; onClose: () => void }) {
   const { t } = useTranslation('ui')
   const queryClient = useQueryClient()
+  const formId = useId()
   const [repoUrl, setRepoUrl] = useState(initialRepoUrl)
   const [version, setVersion] = useState('latest')
   const [refreshCount, setRefreshCount] = useState(0)
@@ -197,47 +136,58 @@ function InstallDialog({ initialRepoUrl = '', onClose }: { initialRepoUrl?: stri
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm">
-      <div className="w-full max-w-md mx-4 p-6 rounded-xl bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] shadow-xl">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-semibold text-[var(--lx-text)]">{t('plugins_page.install_title')}</h3>
-          <button
-            onClick={onClose}
-            className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] text-lg leading-none p-1"
-          >
-            &times;
+    <Dialog
+      title={t('plugins_page.install_title')}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="lx-btn lx-btn--secondary">
+            {t('plugins_page.cancel')}
           </button>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs text-[var(--lx-text-muted)] uppercase tracking-wide">
+          <button type="submit" form={formId} disabled={!repoUrl || installMutation.isPending} className="lx-btn lx-btn--primary">
+            {installMutation.isPending ? t('plugins_page.installing') : t('plugins_page.install_btn')}
+          </button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (repoUrl && !installMutation.isPending) installMutation.mutate()
+        }}
+      >
+          <div>
+            <label htmlFor={`${formId}-repo`} className="lx-label">
               {t('plugins_page.repo_url')}
             </label>
             <input
-              type="text"
+              id={`${formId}-repo`}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              data-autofocus
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               placeholder="https://github.com/lyndrix-platform/lyndrix-plugin-…"
-              className={inputCls}
+              className="lx-input"
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs text-[var(--lx-text-muted)] uppercase tracking-wide flex items-center gap-2">
+          <div>
+            <label htmlFor={`${formId}-version`} className="lx-label">
               {t('plugins_page.version_label')}
-              {versionsFetching && (
-                <span className="text-[var(--lx-accent)] normal-case tracking-normal font-normal">
-                  {t('common.loading')}
-                </span>
-              )}
+              {versionsFetching && <span className="ml-2 text-[var(--lx-accent)]">{t('common.loading')}</span>}
             </label>
             <div className="flex gap-1.5">
               <select
+                id={`${formId}-version`}
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
                 disabled={versionsFetching}
-                className={`${inputCls} flex-1`}
+                className="lx-select flex-1"
               >
                 <option value="latest">latest</option>
                 {(versions ?? []).map((v) => (
@@ -245,39 +195,25 @@ function InstallDialog({ initialRepoUrl = '', onClose }: { initialRepoUrl?: stri
                 ))}
               </select>
               <button
+                type="button"
                 onClick={() => setRefreshCount((c) => c + 1)}
                 disabled={versionsFetching || repoUrl.length <= 10}
                 title={t('plugins_page.refresh_versions')}
-                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-lx-accent/40 transition-colors disabled:opacity-40 shrink-0"
+                aria-label={t('plugins_page.refresh_versions')}
+                className="lx-icon-btn shrink-0"
               >
-                <RefreshCw size={13} className={versionsFetching ? 'animate-spin' : ''} />
+                <RefreshCw size={14} className={versionsFetching ? 'animate-spin' : ''} aria-hidden />
               </button>
             </div>
           </div>
 
           {installMutation.isError && (
-            <p className="text-xs text-[var(--lx-state-down)] bg-[var(--lx-elevated-glass)] px-3 py-2 rounded-md">
-              {installMutation.error instanceof Error
-                ? installMutation.error.message
-                : t('plugins_page.install_failed')}
+            <p role="alert" className="text-xs text-[var(--lx-state-down)] bg-lx-state-down/10 px-3 py-2 rounded-md">
+              {installMutation.error instanceof Error ? installMutation.error.message : t('plugins_page.install_failed')}
             </p>
           )}
-
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={onClose} className="lx-btn lx-btn--secondary lx-btn--sm">
-              {t('plugins_page.cancel')}
-            </button>
-            <button
-              onClick={() => installMutation.mutate()}
-              disabled={!repoUrl || installMutation.isPending}
-              className="lx-btn lx-btn--primary lx-btn--sm"
-            >
-              {installMutation.isPending ? t('plugins_page.installing') : t('plugins_page.install_btn')}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   )
 }
 
@@ -286,6 +222,7 @@ function InstallDialog({ initialRepoUrl = '', onClose }: { initialRepoUrl?: stri
 function UpgradeDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => void }) {
   const { t } = useTranslation('ui')
   const queryClient = useQueryClient()
+  const formId = useId()
   const [version, setVersion] = useState('latest')
   const [refreshCount, setRefreshCount] = useState(0)
 
@@ -315,41 +252,42 @@ function UpgradeDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => 
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm">
-      <div className="w-full max-w-sm mx-4 p-6 rounded-xl bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] shadow-xl">
-        <div className="flex items-center justify-between mb-5">
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--lx-text)]">
-              {t('plugins_page.upgrade_title', { name: plugin.name })}
-            </h3>
-            <p className="text-xs text-[var(--lx-text-muted)] mt-0.5">
-              {t('plugins_page.current_version', { version: plugin.version })}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] text-lg leading-none p-1"
-          >
-            &times;
+    <Dialog
+      title={t('plugins_page.upgrade_title', { name: plugin.name })}
+      subtitle={t('plugins_page.current_version', { version: plugin.version })}
+      onClose={onClose}
+      size="sm"
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="lx-btn lx-btn--secondary">
+            {t('plugins_page.cancel')}
           </button>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs text-[var(--lx-text-muted)] uppercase tracking-wide flex items-center gap-2">
+          <button type="submit" form={formId} disabled={upgradeMutation.isPending} className="lx-btn lx-btn--primary">
+            {upgradeMutation.isPending ? t('plugins_page.upgrading') : t('plugins_page.upgrade_btn')}
+          </button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!upgradeMutation.isPending) upgradeMutation.mutate()
+        }}
+      >
+          <div>
+            <label htmlFor={`${formId}-version`} className="lx-label">
               {t('plugins_page.target_version')}
-              {versionsFetching && (
-                <span className="text-[var(--lx-accent)] normal-case tracking-normal font-normal">
-                  {t('common.loading')}
-                </span>
-              )}
+              {versionsFetching && <span className="ml-2 text-[var(--lx-accent)]">{t('common.loading')}</span>}
             </label>
             <div className="flex gap-1.5">
               <select
+                id={`${formId}-version`}
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
                 disabled={versionsFetching}
-                className={`${inputCls} flex-1`}
+                className="lx-select flex-1"
               >
                 <option value="latest">latest</option>
                 {(versions ?? []).map((v) => (
@@ -357,39 +295,25 @@ function UpgradeDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => 
                 ))}
               </select>
               <button
+                type="button"
                 onClick={() => setRefreshCount((c) => c + 1)}
                 disabled={versionsFetching}
                 title={t('plugins_page.refresh_versions')}
-                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-lx-accent/40 transition-colors disabled:opacity-40 shrink-0"
+                aria-label={t('plugins_page.refresh_versions')}
+                className="lx-icon-btn shrink-0"
               >
-                <RefreshCw size={13} className={versionsFetching ? 'animate-spin' : ''} />
+                <RefreshCw size={14} className={versionsFetching ? 'animate-spin' : ''} aria-hidden />
               </button>
             </div>
           </div>
 
           {upgradeMutation.isError && (
-            <p className="text-xs text-[var(--lx-state-down)] bg-[var(--lx-elevated-glass)] px-3 py-2 rounded-md">
-              {upgradeMutation.error instanceof Error
-                ? upgradeMutation.error.message
-                : t('plugins_page.update_failed')}
+            <p role="alert" className="text-xs text-[var(--lx-state-down)] bg-lx-state-down/10 px-3 py-2 rounded-md">
+              {upgradeMutation.error instanceof Error ? upgradeMutation.error.message : t('plugins_page.update_failed')}
             </p>
           )}
-
-          <div className="flex justify-end gap-2 pt-1">
-            <button onClick={onClose} className="lx-btn lx-btn--secondary lx-btn--sm">
-              {t('plugins_page.cancel')}
-            </button>
-            <button
-              onClick={() => upgradeMutation.mutate()}
-              disabled={upgradeMutation.isPending}
-              className="lx-btn lx-btn--primary lx-btn--sm"
-            >
-              {upgradeMutation.isPending ? t('plugins_page.upgrading') : t('plugins_page.upgrade_btn')}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   )
 }
 
@@ -460,90 +384,72 @@ function HealthDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => v
   const tone = healthTone(entry?.status)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm">
-      <div className="w-full max-w-md mx-4 p-6 rounded-xl bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] shadow-xl">
-        <div className="flex items-center justify-between mb-5">
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-[var(--lx-text)] flex items-center gap-2">
-              <Activity size={15} className="text-[var(--lx-accent)] shrink-0" />
-              {t('plugins_page.health_title', { name: plugin.name })}
-            </h3>
-            <p className="text-[11px] text-[var(--lx-text-muted)] font-mono mt-0.5 truncate">
-              GET {endpoint}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] text-lg leading-none p-1 shrink-0"
-          >
-            &times;
+    <Dialog
+      title={t('plugins_page.health_title', { name: plugin.name })}
+      subtitle={<span className="lx-mono">GET {endpoint}</span>}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={() => void refetch()} disabled={isFetching} className="lx-btn lx-btn--secondary">
+            <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} aria-hidden />
+            {t('plugins_page.health_refresh')}
           </button>
+          <button type="button" onClick={onClose} className="lx-btn lx-btn--secondary">
+            {t('plugins_page.health_close')}
+          </button>
+        </>
+      }
+    >
+      {isFetching && !data ? (
+        <div className="flex justify-center py-8">
+          <div className="lx-spinner" role="status" aria-label={t('common.loading')} />
         </div>
-
-        {isFetching && !data ? (
-          <div className="flex justify-center py-8">
-            <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : isError ? (
-          <p className="text-xs text-[var(--lx-state-down)] bg-[var(--lx-elevated-glass)] px-3 py-2 rounded-md">
-            {t('plugins_page.health_fetch_failed')}
-          </p>
-        ) : !entry ? (
-          <p className="text-sm text-[var(--lx-text-muted)] py-4">
-            {t('plugins_page.health_no_data')}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-wide text-[var(--lx-text-muted)]">
-                  {t('plugins_page.health_status')}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium" style={{ color: tone }}>
-                  <span className="w-2 h-2 rounded-full" style={{ background: tone, boxShadow: `0 0 6px ${tone}` }} />
-                  {entry.status ?? 'unknown'}
-                </span>
-              </div>
-              {entry.latency_ms != null && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] uppercase tracking-wide text-[var(--lx-text-muted)]">
-                    {t('plugins_page.health_latency')}
-                  </span>
-                  <span className="text-sm font-medium text-[var(--lx-text)] tabular-nums">
-                    {entry.latency_ms} ms
-                  </span>
-                </div>
-              )}
+      ) : isError ? (
+        <p role="alert" className="text-xs text-[var(--lx-state-down)] bg-lx-state-down/10 px-3 py-2 rounded-md">
+          {t('plugins_page.health_fetch_failed')}
+        </p>
+      ) : !entry ? (
+        <p className="text-sm text-[var(--lx-text-muted)] py-4">
+          {t('plugins_page.health_no_data')}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col gap-1">
+              <span className="lx-eyebrow">
+                {t('plugins_page.health_status')}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium" style={{ color: tone }}>
+                <span className="w-2 h-2 rounded-full" style={{ background: tone }} aria-hidden />
+                {entry.status ?? 'unknown'}
+              </span>
             </div>
-
-            {entry.details && Object.keys(entry.details).length > 0 && (
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-wide text-[var(--lx-text-muted)]">
-                  {t('plugins_page.health_details')}
+            {entry.latency_ms != null && (
+              <div className="flex flex-col gap-1">
+                <span className="lx-eyebrow">
+                  {t('plugins_page.health_latency')}
                 </span>
-                <pre className="text-[11px] font-mono text-[var(--lx-text)] bg-[var(--lx-elevated-glass)] px-3 py-2.5 rounded-md overflow-x-auto whitespace-pre-wrap break-words max-h-60">
-                  {JSON.stringify(entry.details, null, 2)}
-                </pre>
+                <span className="text-sm font-medium text-[var(--lx-text)] tabular-nums">
+                  {entry.latency_ms} ms
+                </span>
               </div>
             )}
           </div>
-        )}
 
-        <div className="flex justify-end gap-2 pt-5">
-          <button
-            onClick={() => void refetch()}
-            disabled={isFetching}
-            className="lx-btn lx-btn--secondary lx-btn--sm"
-          >
-            <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} />
-            {t('plugins_page.health_refresh')}
-          </button>
-          <button onClick={onClose} className="lx-btn lx-btn--primary lx-btn--sm">
-            {t('plugins_page.health_close')}
-          </button>
+          {entry.details && Object.keys(entry.details).length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="lx-eyebrow">
+                {t('plugins_page.health_details')}
+              </span>
+              <pre className="text-2xs font-mono text-[var(--lx-text)] bg-[var(--lx-elevated-glass)] px-3 py-2.5 rounded-md overflow-x-auto whitespace-pre-wrap break-words max-h-60">
+                {JSON.stringify(entry.details, null, 2)}
+              </pre>
+            </div>
+          )}
         </div>
-      </div>
-    </div>
+      )}
+
+    </Dialog>
   )
 }
 
@@ -586,11 +492,14 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
     mutationFn: (action: 'enable' | 'disable' | 'reload' | 'uninstall') =>
       apiFetch(`/api/plugins/${plugin.id}/${action}`, { method: 'POST' }),
     onSuccess: (_data, action) => {
+      // Full sentences in their own keys: stitching the name onto a button label
+      // produced "Server Manager neuladen", which reads as a command.
+      const name = plugin.name
       const msgs: Record<string, string> = {
-        enable: `${plugin.name} ${t('plugins_page.status_active').toLowerCase()}`,
-        disable: `${plugin.name} ${t('plugins_page.status_inactive').toLowerCase()}`,
-        reload: `${plugin.name} ${t('plugins_page.reload').toLowerCase()}`,
-        uninstall: `${plugin.name} ${t('plugins_page.uninstall').toLowerCase()}`,
+        enable: t('plugins_page.toast_enabled', { name, defaultValue: '{{name}} wurde aktiviert.' }),
+        disable: t('plugins_page.toast_disabled', { name, defaultValue: '{{name}} wurde deaktiviert.' }),
+        reload: t('plugins_page.toast_reloading', { name, defaultValue: '{{name}} wird neu geladen.' }),
+        uninstall: t('plugins_page.toast_uninstalling', { name, defaultValue: '{{name}} wird deinstalliert.' }),
       }
       toast.success(msgs[action])
       void queryClient.invalidateQueries({ queryKey: ['plugins'] })
@@ -603,23 +512,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
   const isBusy = actionMutation.isPending
   const isPlugin = plugin.type === 'PLUGIN'
 
-  const statusLabel: Record<string, string> = {
-    active: t('plugins_page.status_active'),
-    inactive: t('plugins_page.status_inactive'),
-    failed: t('plugins_page.status_failed'),
-    loading: t('plugins_page.status_loading'),
-    installing: t('plugins_page.status_installing'),
-    upgrading: t('plugins_page.status_upgrading'),
-    // Pinned to a role this instance lacks (cluster) — runs on another instance.
-    remote: t('plugins_page.status_remote'),
-  }
-
-  const statusBadge =
-    plugin.status === 'active'
-      ? 'lx-badge--up'
-      : plugin.status === 'failed'
-        ? 'lx-badge--down'
-        : 'lx-badge--muted'
+  const statusBadge = `lx-badge--${pluginStatusTone(plugin.status)}`
 
   return (
     <>
@@ -679,14 +572,14 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
               </span>
               {plugin.update_available && plugin.latest_version && (
                 <span
-                  className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-lx-accent/15 text-[var(--lx-accent)]"
+                  className="shrink-0 px-1.5 py-0.5 rounded text-3xs font-medium bg-lx-accent/15 text-[var(--lx-accent)]"
                   title={t('plugins_page.update_available_tip', { version: plugin.latest_version })}
                 >
                   {t('plugins_page.update_available', { version: plugin.latest_version })}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5 truncate font-mono">
+            <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5 truncate font-mono">
               {plugin.id}
             </p>
             {plugin.description && (
@@ -701,7 +594,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
             )}
             {showError && plugin.error_message && (
               <div className="mt-2 p-2 rounded-md bg-lx-state-down/10 border border-lx-state-down/20">
-                <p className="text-[11px] text-[var(--lx-state-down)] font-mono break-all leading-relaxed">
+                <p className="text-2xs text-[var(--lx-state-down)] font-mono break-all leading-relaxed">
                   {plugin.error_message}
                 </p>
               </div>
@@ -711,15 +604,18 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             {plugin.error_message ? (
               <button
+                type="button"
                 onClick={() => setShowError((v) => !v)}
                 title={t('plugins_page.show_error')}
+                aria-expanded={showError}
                 className={`lx-badge ${statusBadge} cursor-pointer hover:opacity-80 transition-opacity`}
               >
-                {statusLabel[plugin.status] ?? plugin.status}
+                {pluginStatusLabel(t, plugin.status)}
+                <ChevronDown size={11} className={showError ? 'rotate-180' : ''} aria-hidden />
               </button>
             ) : (
               <span className={`lx-badge ${statusBadge}`}>
-                {statusLabel[plugin.status] ?? plugin.status}
+                {pluginStatusLabel(t, plugin.status)}
               </span>
             )}
             {plugin.runtime && plugin.runtime.phase !== 'ready' && (
@@ -728,7 +624,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
                 title={plugin.runtime.message ?? undefined}
               >
                 {plugin.runtime.phase !== 'degraded' && (
-                  <span className="w-2.5 h-2.5 border-[1.5px] border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
+                  <span className="w-2.5 h-2.5 border-[1.5px] border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" aria-hidden />
                 )}
                 {t(`plugin_runtime.${plugin.runtime.phase}`, { defaultValue: plugin.runtime.phase })}
                 {plugin.runtime.progress && plugin.runtime.progress.total > 0 && (
@@ -740,6 +636,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
             )}
             {isPlugin && plugin.is_active && (
               <button
+                type="button"
                 onClick={() => setShowHealth(true)}
                 title={t('plugins_page.health_btn')}
                 className={`lx-badge ${healthBadgeClass(healthEntry?.status)} cursor-pointer hover:opacity-80 transition-opacity`}
@@ -765,7 +662,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
         {isPlugin && (
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--lx-border-soft)] bg-lx-elevated-glass/40">
             <div className="flex items-center gap-2">
-              <ToggleSwitch
+              <Switch
                 checked={plugin.is_active}
                 onChange={() =>
                   actionMutation.mutate(plugin.is_active ? 'disable' : 'enable')
@@ -823,6 +720,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
                 </IconBtn>
               )}
 
+              <span className="w-px h-4 mx-1.5 bg-[var(--lx-border)]" aria-hidden />
               <IconBtn
                 onClick={() => setConfirmUninstall(true)}
                 disabled={isBusy}
@@ -845,16 +743,22 @@ function InstalledTab() {
   const { t } = useTranslation('ui')
   const [showInstall, setShowInstall] = useState(false)
 
-  const { data: plugins, isLoading } = useQuery({
+  const { data: plugins, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['plugins'],
     queryFn: () => apiFetch<{ plugins: PluginOut[] }>('/api/plugins').then((r) => r.plugins),
   })
 
-  if (isLoading) {
+  if (isLoading) return <LoadingBlock />
+  // No list at all and the request failed: say so. With a previous list in the
+  // cache the page keeps showing it (the query retries in the background).
+  if (isError && !plugins) {
     return (
-      <div className="flex justify-center py-12">
-        <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
-      </div>
+      <ErrorBlock
+        title={t('plugins_page.load_failed', { defaultValue: 'Die Plugin-Liste konnte nicht geladen werden.' })}
+        error={error}
+        onRetry={() => void refetch()}
+        retrying={isFetching}
+      />
     )
   }
 
@@ -866,19 +770,19 @@ function InstalledTab() {
       {showInstall && <InstallDialog onClose={() => setShowInstall(false)} />}
 
       <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[var(--lx-text-muted)]">
             {t('plugins_page.installed_count', { count: pluginModules.length })}
           </span>
-          <button onClick={() => setShowInstall(true)} className="lx-btn lx-btn--primary lx-btn--sm">
-            <span className="material-icons" style={{ fontSize: 16 }}>add</span>
+          <button type="button" onClick={() => setShowInstall(true)} className="lx-btn lx-btn--primary lx-btn--sm">
+            <Plus size={14} aria-hidden />
             {t('plugins_page.install_plugin_btn')}
           </button>
         </div>
 
         {pluginModules.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mb-3">
+            <h2 className="lx-eyebrow mb-3">
               {t('plugins_page.section_plugins')}
             </h2>
             <div className="flex flex-col gap-2">
@@ -891,7 +795,7 @@ function InstalledTab() {
 
         {coreModules.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mb-3">
+            <h2 className="lx-eyebrow mb-3">
               {t('plugins_page.section_core')}
             </h2>
             <div className="flex flex-col gap-2">
@@ -904,7 +808,7 @@ function InstalledTab() {
 
         {(plugins ?? []).length === 0 && (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <Package size={32} className="text-[var(--lx-text-muted)] opacity-40" />
+            <Package size={32} className="text-[var(--lx-text-muted)] opacity-60" aria-hidden />
             <p className="text-sm text-[var(--lx-text-muted)]">
               {t('plugins_page.no_modules')}
             </p>
@@ -935,8 +839,9 @@ function MarketplaceTab() {
   const [installPlugin, setInstallPlugin] = useState<MarketplacePlugin | null>(null)
   const [upgradePlugin, setUpgradePlugin] = useState<PluginOut | null>(null)
   const [newRepoUrl, setNewRepoUrl] = useState('')
+  const [repoToRemove, setRepoToRemove] = useState<CustomRepo | null>(null)
 
-  const { data: marketplace } = useQuery({
+  const { data: marketplace, error: marketplaceError, refetch: refetchMarketplace } = useQuery({
     queryKey: ['marketplace'],
     queryFn: () =>
       apiFetch<{ plugins: MarketplacePlugin[] }>('/api/plugins/marketplace').then(
@@ -979,6 +884,8 @@ function MarketplaceTab() {
       void queryClient.invalidateQueries({ queryKey: ['custom-repos'] })
       void queryClient.invalidateQueries({ queryKey: ['marketplace'] })
     },
+    onError: (err) => toast.error(err instanceof Error ? err.message : t('common.error')),
+    onSettled: () => setRepoToRemove(null),
   })
 
   const installedByUrl = new Map(
@@ -998,17 +905,33 @@ function MarketplaceTab() {
       {upgradePlugin && (
         <UpgradeDialog plugin={upgradePlugin} onClose={() => setUpgradePlugin(null)} />
       )}
+      {repoToRemove && (
+        <ConfirmDialog
+          title={t('plugins_page.remove_repo_title', { defaultValue: 'Plugin-Quelle entfernen?' })}
+          message={t('plugins_page.remove_repo_body', {
+            url: repoToRemove.repo_url,
+            defaultValue: '{{url}} wird aus dem Marketplace entfernt. Bereits installierte Plugins bleiben erhalten.',
+          })}
+          onConfirm={() => removeRepoMutation.mutate(repoToRemove.id)}
+          onCancel={() => setRepoToRemove(null)}
+          loading={removeRepoMutation.isPending}
+        />
+      )}
 
       {/* Available plugins */}
       <section className="mb-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mb-3">
+        <h2 className="lx-eyebrow mb-3">
           {t('plugins_page.marketplace_available')}
         </h2>
 
-        {!marketplace && (
-          <div className="flex justify-center py-8">
-            <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
-          </div>
+        {!marketplace && !marketplaceError && <LoadingBlock compact />}
+        {!marketplace && marketplaceError && (
+          <ErrorBlock
+            compact
+            title={t('plugins_page.marketplace_load_failed', { defaultValue: 'Der Marketplace konnte nicht geladen werden.' })}
+            error={marketplaceError}
+            onRetry={() => void refetchMarketplace()}
+          />
         )}
 
         {marketplace && marketplace.length === 0 && (
@@ -1043,13 +966,13 @@ function MarketplaceTab() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-semibold text-[var(--lx-text)]">{mp.name}</p>
                         {mp.version && (
-                          <span className="text-[10px] text-[var(--lx-text-muted)] font-mono shrink-0">
+                          <span className="text-3xs text-[var(--lx-text-muted)] font-mono shrink-0">
                             v{mp.version}
                           </span>
                         )}
                       </div>
                       {mp.author && (
-                        <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">
+                        <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">
                           {mp.author}
                         </p>
                       )}
@@ -1063,7 +986,7 @@ function MarketplaceTab() {
                           {mp.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--lx-elevated-glass)] text-[var(--lx-text-muted)]"
+                              className="text-3xs px-1.5 py-0.5 rounded-full bg-[var(--lx-elevated-glass)] text-[var(--lx-text-muted)]"
                             >
                               {tag}
                             </span>
@@ -1108,7 +1031,7 @@ function MarketplaceTab() {
 
       {/* Custom repos */}
       <section>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mb-3">
+        <h2 className="lx-eyebrow mb-3">
           {t('plugins_page.custom_repos')}
         </h2>
 
@@ -1128,17 +1051,18 @@ function MarketplaceTab() {
                     </p>
                   </div>
                   {repo.has_token && (
-                    <span className="text-[10px] text-[var(--lx-accent)] px-1.5 py-0.5 rounded border border-lx-accent/30 shrink-0">
+                    <span className="text-3xs text-[var(--lx-accent)] px-1.5 py-0.5 rounded border border-lx-accent/30 shrink-0">
                       Token
                     </span>
                   )}
-                  <button
-                    onClick={() => removeRepoMutation.mutate(repo.id)}
+                  <IconBtn
+                    onClick={() => setRepoToRemove(repo)}
                     disabled={removeRepoMutation.isPending}
-                    className="text-xs text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] transition-colors shrink-0 p-1"
+                    title={t('plugins_page.remove_repo', { defaultValue: 'Quelle entfernen' })}
+                    variant="danger"
                   >
-                    <Trash2 size={13} />
-                  </button>
+                    <Trash2 size={14} aria-hidden />
+                  </IconBtn>
                 </div>
               ))}
             </div>
@@ -1212,42 +1136,39 @@ function UpdateAllButton() {
       <button
         type="button"
         onClick={() => setConfirm(true)}
-        className="lx-btn lx-btn--primary lx-btn--sm inline-flex items-center gap-1.5 shrink-0"
+        className="lx-btn lx-btn--secondary lx-btn--sm shrink-0"
         title={t('plugins_page.update_all_tip', { count: outdated.length })}
       >
-        <ArrowUpCircle size={14} />
+        <ArrowUpCircle size={14} aria-hidden />
         {t('plugins_page.update_all', { count: outdated.length })}
       </button>
       {confirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lx-scrim)] backdrop-blur-sm">
-          <div className="w-full max-w-md mx-4 p-6 rounded-xl bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] shadow-xl">
-            <h2 className="text-base font-semibold text-[var(--lx-text)] mb-1">{t('plugins_page.update_all_confirm_title')}</h2>
-            <p className="text-xs text-[var(--lx-text-muted)] mb-4">{t('plugins_page.update_all_confirm_body')}</p>
-            <ul className="mb-5 flex flex-col gap-1.5 max-h-60 overflow-y-auto">
-              {outdated.map((p) => (
-                <li key={p.id} className="flex items-center justify-between text-sm">
-                  <span className="text-[var(--lx-text)] truncate">{p.name}</span>
-                  <span className="font-mono text-xs text-[var(--lx-text-muted)] shrink-0 ml-3">
-                    {p.version} → {p.latest_version}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirm(false)} className="lx-btn lx-btn--secondary lx-btn--sm">
-                {t('common.cancel')}
+        <Dialog
+          title={t('plugins_page.update_all_confirm_title')}
+          onClose={() => setConfirm(false)}
+          footer={
+            <>
+              <button type="button" onClick={() => setConfirm(false)} className="lx-btn lx-btn--secondary" data-autofocus>
+                {t('plugins_page.cancel')}
               </button>
-              <button
-                type="button"
-                onClick={() => mutation.mutate()}
-                disabled={mutation.isPending}
-                className="lx-btn lx-btn--primary lx-btn--sm"
-              >
+              <button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending} className="lx-btn lx-btn--primary">
                 {mutation.isPending ? t('plugins_page.upgrading') : t('plugins_page.update_all_confirm_btn')}
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p className="text-sm text-[var(--lx-text-muted)] mb-4">{t('plugins_page.update_all_confirm_body')}</p>
+          <ul className="flex flex-col gap-1.5">
+            {outdated.map((p) => (
+              <li key={p.id} className="flex items-center justify-between text-sm">
+                <span className="text-[var(--lx-text)] truncate">{p.name}</span>
+                <span className="lx-mono text-xs text-[var(--lx-text-muted)] shrink-0 ml-3">
+                  {p.version} → {p.latest_version}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
       )}
     </>
   )
@@ -1259,15 +1180,11 @@ export default function PluginsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-[var(--lx-text)]">{t('plugins_page.page_title')}</h1>
-          <p className="text-sm text-[var(--lx-text-muted)] mt-1">
-            {t('plugins_page.page_subtitle')}
-          </p>
-        </div>
-        <UpdateAllButton />
-      </div>
+      <PageHeader
+        title={t('plugins_page.page_title')}
+        subtitle={t('plugins_page.page_subtitle')}
+        actions={<UpdateAllButton />}
+      />
 
       {/* Cluster-wide install/upgrade progress (core 1.8) */}
       <PluginOperationsBar />
@@ -1279,6 +1196,8 @@ export default function PluginsPage() {
         ]}
         active={tab}
         onChange={setTab}
+        label={t('plugins_page.page_title')}
+        className="mb-6"
       />
 
       {tab === 'installed' && <InstalledTab />}

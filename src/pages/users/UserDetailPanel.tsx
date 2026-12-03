@@ -1,9 +1,13 @@
 // Right-hand drawer for one user: Profile · Groups · Permissions · API keys.
 // All tabs stay mounted (hidden via CSS) so unsaved drafts survive a tab switch.
-import { useEffect, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../../lib/api'
+import { useEscapeLayer, useModalFocus } from '../../lib/overlay'
+import Tabs from '../../components/Tabs'
 import { useAccess } from '../../lib/access'
 import type { ApiKeyOut, UserOut } from '../../lib/types'
 import { isSystemFlag, matchesQuery, type SystemFlag } from './permissionModel'
@@ -25,12 +29,11 @@ type PanelTab = 'profile' | 'groups' | 'permissions' | 'api_keys'
 export default function UserDetailPanel({ user, onClose }: { user: UserOut; onClose: () => void }) {
   const { t } = useTranslation('ui')
   const [tab, setTab] = useState<PanelTab>('profile')
+  const titleId = useId()
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const panelRef = useRef<HTMLElement>(null)
+  useEscapeLayer(true, onClose)
+  useModalFocus(panelRef, true)
 
   const tabs: { id: PanelTab; label: string }[] = [
     { id: 'profile', label: t('users_page.tab_profile') },
@@ -40,16 +43,27 @@ export default function UserDetailPanel({ user, onClose }: { user: UserOut; onCl
   ]
   const flags = user.roles.filter(isSystemFlag)
 
-  return (
-    <div className="fixed inset-0 z-40 flex" role="dialog" aria-modal="true">
-      <div className="flex-1 bg-[var(--lx-scrim)]" onClick={onClose} />
-      <aside className="w-full max-w-2xl h-full bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border-l border-[var(--lx-border-soft)] flex flex-col">
-        <header className="px-6 pt-4 shrink-0">
+  // Portalled onto the modal layer: rendered in place it tied with the header's
+  // z-index and only won by DOM order.
+  return createPortal(
+    <div className="fixed inset-0 z-modal flex">
+      <div className="flex-1 bg-[var(--lx-scrim)]" onClick={onClose} aria-hidden />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-2xl h-full bg-[var(--lx-popover-glass)] backdrop-blur-[var(--lx-blur-md)] border-l border-[var(--lx-border-soft)] flex flex-col outline-none lx-safe-top lx-safe-bottom"
+      >
+        <header className="px-4 sm:px-6 pt-4 shrink-0">
           <div className="flex items-start justify-between gap-4 mb-3">
             <div className="flex items-center gap-3 min-w-0">
               <Avatar name={user.username} size="lg" />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[var(--lx-text)] truncate">{user.full_name || user.username}</p>
+                <h2 id={titleId} className="text-sm font-semibold text-[var(--lx-text)] truncate">
+                  {user.full_name || user.username}
+                </h2>
                 <p className="text-xs text-[var(--lx-text-muted)] truncate">
                   @{user.username}
                   {user.email ? ` · ${user.email}` : ''}
@@ -63,26 +77,16 @@ export default function UserDetailPanel({ user, onClose }: { user: UserOut; onCl
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] text-xl leading-none"
+              title={t('common.close')}
+              className="lx-icon-btn shrink-0"
             >
-              ✕
+              <X size={16} aria-hidden />
             </button>
           </div>
-          <nav className="lx-tabs">
-            {tabs.map((tb) => (
-              <button
-                key={tb.id}
-                type="button"
-                onClick={() => setTab(tb.id)}
-                className={`lx-tab ${tab === tb.id ? 'lx-tab--active' : ''}`}
-              >
-                {tb.label}
-              </button>
-            ))}
-          </nav>
+          <Tabs tabs={tabs} active={tab} onChange={setTab} label={user.full_name || user.username} />
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
           <div className={tab === 'profile' ? '' : 'hidden'}>
             <ProfileTab user={user} onDeleted={onClose} />
           </div>
@@ -97,7 +101,8 @@ export default function UserDetailPanel({ user, onClose }: { user: UserOut; onCl
           </div>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -180,7 +185,7 @@ function ProfileTab({ user, onDeleted }: { user: UserOut; onDeleted: () => void 
       {isSuperadmin && (
         <section className="rounded-lg border border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)] px-4 py-3">
           <p className="lx-label">{t('users_page.system_flags_label')}</p>
-          <p className="text-[11px] text-[var(--lx-text-muted)] mb-2">{t('users_page.system_flags_hint')}</p>
+          <p className="text-2xs text-[var(--lx-text-muted)] mb-2">{t('users_page.system_flags_hint')}</p>
           <div className="flex flex-wrap gap-4">
             {(['superadmin', 'bot'] as SystemFlag[]).map((flag) => (
               <label key={flag} className="flex items-center gap-2 text-xs text-[var(--lx-text)]">
@@ -261,7 +266,7 @@ function UserGroupsTab({ user }: { user: UserOut }) {
     <div className="flex flex-col gap-4">
       <div>
         <h3 className="lx-section-title">{t('users_page.field_groups')}</h3>
-        <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">{t('users_page.group_membership_hint')}</p>
+        <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">{t('users_page.group_membership_hint')}</p>
       </div>
       <SearchInput value={search} onChange={setSearch} placeholder={t('users_page.search_group')} />
 
@@ -284,7 +289,7 @@ function UserGroupsTab({ user }: { user: UserOut }) {
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-[var(--lx-text)]">{g.name}</p>
                 {g.description && <p className="text-xs text-[var(--lx-text-muted)] mt-0.5">{g.description}</p>}
-                <p className="text-[10px] text-[var(--lx-text-muted)] mt-1">
+                <p className="text-3xs text-[var(--lx-text-muted)] mt-1">
                   {t('users_page.role_count', { count: g.roles.length })} ·{' '}
                   {t('users_page.perm_count', { count: g.permissions.length })}
                 </p>
@@ -318,7 +323,7 @@ function UserGroupsTab({ user }: { user: UserOut }) {
             >
               {t('users_page.discard_changes')}
             </button>
-            <span className="text-[10px] text-[var(--lx-state-paused)]">{t('users_page.unsaved_changes')}</span>
+            <span className="text-3xs text-[var(--lx-state-paused)]">{t('users_page.unsaved_changes')}</span>
           </>
         )}
         <StatusLine status={status} />
@@ -384,7 +389,7 @@ function ApiKeysTab({ username }: { username: string }) {
           >
             <div className="min-w-0">
               <p className="text-[var(--lx-text)] truncate">{k.label}</p>
-              <p className="font-mono text-[10px] text-[var(--lx-text-muted)]">
+              <p className="font-mono text-3xs text-[var(--lx-text-muted)]">
                 {k.prefix}… · {new Date(k.created_at).toLocaleDateString()}
               </p>
             </div>
