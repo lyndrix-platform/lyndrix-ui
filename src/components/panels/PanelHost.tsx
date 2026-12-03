@@ -75,10 +75,10 @@ function PanelHostInner() {
     return <PanelSheet entry={top} state={states[top.key]} invalidation={invalidations[top.plugin.id] ?? 0} />
   }
 
-  // z-[35]: above the page and the sidebar (30), below the header (40) and
-  // dialogs (50). The overlay itself never catches pointer events — only panels do.
+  // z-panel: above the page and the sidebar rail, below the header and every
+  // overlay (--lx-z-* scale). The host itself never catches pointer events — only panels do.
   return (
-    <div className="fixed inset-0 z-[35] pointer-events-none">
+    <div className="fixed inset-0 z-panel pointer-events-none">
       {openEntries.map((e) => (
         <FloatingPanel
           key={e.key}

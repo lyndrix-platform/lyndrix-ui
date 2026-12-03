@@ -20,7 +20,7 @@ export default function PanelSheet({
     <section
       role="dialog"
       aria-label={entry.panel.label}
-      className="fixed inset-x-0 bottom-0 z-[35] flex flex-col lx-popover lx-safe-x"
+      className="fixed inset-x-0 bottom-0 z-panel flex flex-col lx-popover lx-safe-x"
       style={{
         height: '72vh',
         borderBottomLeftRadius: 0,

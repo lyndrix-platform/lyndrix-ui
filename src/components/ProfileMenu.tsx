@@ -1,71 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { KeyRound, LogOut, Settings, SlidersHorizontal, User, Users } from 'lucide-react'
-import { apiFetch } from '../lib/api'
 import { getMe, logout } from '../lib/auth'
-import { toast } from '../lib/toast'
+import { can, useAccess } from '../lib/access'
 import { getPluginIcon } from '../lib/icons'
+import { POPOVER_ITEM, POPOVER_PANEL, POPOVER_WRAP, usePopover } from '../lib/overlay'
 import { usePluginSettingsTarget } from '../lib/usePluginSettingsTarget'
 import PluginSettingsModal from './PluginSettingsModal'
 
 export default function ProfileMenu() {
   const { t } = useTranslation('ui')
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const { open, close, containerRef, triggerProps } = usePopover()
   // "Plugin settings" entry for the plugin page that is open (core 1.8 UX).
   const { target: pluginTarget, open: openPluginSettings } = usePluginSettingsTarget()
   const [pluginDialog, setPluginDialog] = useState(false)
-  const [showPwForm, setShowPwForm] = useState(false)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [saving, setSaving] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
 
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: getMe })
-
-  useEffect(() => {
-    if (!open) return
-    function onDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
-
-  function closeMenu() {
-    setOpen(false)
-    setShowPwForm(false)
-    setCurrentPassword('')
-    setNewPassword('')
-  }
+  const { data: access } = useAccess()
 
   async function handleLogout() {
-    await logout()
-    navigate('/login', { replace: true })
-  }
-
-  async function handleChangePassword(e: React.FormEvent) {
-    e.preventDefault()
-    if (!me?.username) return
-    setSaving(true)
     try {
-      await apiFetch(`/api/users/${encodeURIComponent(me.username)}/password`, {
-        method: 'POST',
-        body: JSON.stringify({
-          current_password: currentPassword,
-          new_password: newPassword,
-        }),
-      })
-      toast.success('Passwort geändert')
-      setShowPwForm(false)
-      setCurrentPassword('')
-      setNewPassword('')
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Fehler beim Ändern des Passworts')
+      await logout()
     } finally {
-      setSaving(false)
+      // The local session is gone either way; never strand the user on a page
+      // whose requests now fail because the logout call itself errored.
+      navigate('/login', { replace: true })
     }
   }
 
@@ -76,33 +38,24 @@ export default function ProfileMenu() {
     .join('')
     .toUpperCase()
 
+  const label = t('profile_menu.label', { defaultValue: 'Profil' })
+  const PluginIcon = pluginTarget?.plugin.icon ? getPluginIcon(pluginTarget.plugin.icon) : SlidersHorizontal
+
   return (
-    <div className="relative" ref={ref}>
-      <button
-        type="button"
-        className="lx-icon-btn"
-        title="Profil"
-        aria-label="Profil"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {me ? (
-          <span className="text-xs font-semibold">{initials}</span>
-        ) : (
-          <User size={18} />
-        )}
+    <div className={POPOVER_WRAP} ref={containerRef}>
+      <button type="button" className="lx-icon-btn" title={label} aria-label={label} data-lx-profile-trigger {...triggerProps}>
+        {me ? <span className="text-xs font-semibold">{initials}</span> : <User size={18} aria-hidden />}
       </button>
 
       {open && (
-        <div className="lx-popover absolute right-0 mt-2 w-72 z-50 overflow-hidden">
+        <div className={`${POPOVER_PANEL} w-72`}>
           {/* Identity */}
           <div className="px-3 py-3 border-b border-[var(--lx-border-soft)]">
             <p className="text-sm font-semibold text-[var(--lx-text)] truncate">
               {me?.full_name || me?.username || '…'}
             </p>
-            <p className="text-[11px] text-[var(--lx-text-muted)] truncate">@{me?.username}</p>
-            {me?.email && (
-              <p className="text-[11px] text-[var(--lx-text-muted)] truncate">{me.email}</p>
-            )}
+            <p className="text-2xs text-[var(--lx-text-muted)] truncate">@{me?.username}</p>
+            {me?.email && <p className="text-2xs text-[var(--lx-text-muted)] truncate">{me.email}</p>}
             {me?.roles && me.roles.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">
                 {me.roles.map((r) => (
@@ -120,20 +73,17 @@ export default function ProfileMenu() {
               <button
                 type="button"
                 onClick={() => {
-                  closeMenu()
+                  close()
                   openPluginSettings(() => setPluginDialog(true))
                 }}
-                className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
+                className={`${POPOVER_ITEM} !items-start`}
               >
-                {(() => {
-                  const Icon = pluginTarget.plugin.icon ? getPluginIcon(pluginTarget.plugin.icon) : SlidersHorizontal
-                  return <Icon size={15} className="mt-0.5 shrink-0 text-[var(--lx-accent)]" />
-                })()}
+                <PluginIcon size={15} className="mt-0.5 shrink-0 text-[var(--lx-accent)]" aria-hidden />
                 <span className="min-w-0">
                   <span className="block text-[var(--lx-text)] truncate">
                     {t('shell.plugin_settings', { name: pluginTarget.plugin.name })}
                   </span>
-                  <span className="block text-[11px] text-[var(--lx-text-muted)] leading-snug">
+                  <span className="block text-2xs text-[var(--lx-text-muted)] leading-snug">
                     {pluginTarget.route ? t('shell.plugin_settings_desc_route') : t('shell.plugin_settings_desc_dialog')}
                   </span>
                 </span>
@@ -143,79 +93,30 @@ export default function ProfileMenu() {
 
           {/* Links */}
           <div className="py-1">
-            <Link
-              to="/settings"
-              onClick={closeMenu}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
-            >
-              <Settings size={15} />
-              Einstellungen
+            <Link to="/settings" onClick={close} className={POPOVER_ITEM}>
+              <Settings size={15} aria-hidden />
+              {t('nav.settings')}
             </Link>
-            <Link
-              to="/users"
-              onClick={closeMenu}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
-            >
-              <Users size={15} />
-              Benutzer
+            {/* Same gate as the sidebar entry — a link that bounces is worse than none. */}
+            {can(access, 'feature:users.view') && (
+              <Link to="/users" onClick={close} className={POPOVER_ITEM}>
+                <Users size={15} aria-hidden />
+                {t('nav.users')}
+              </Link>
+            )}
+            {/* One password form (Settings → Profile), with its confirmation and
+                length rules, instead of a second, laxer one in this menu. */}
+            <Link to="/settings?section=profile" onClick={close} className={POPOVER_ITEM}>
+              <KeyRound size={15} aria-hidden />
+              {t('profile_section.pw_title')}
             </Link>
-            <button
-              type="button"
-              onClick={() => setShowPwForm((v) => !v)}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
-            >
-              <KeyRound size={15} />
-              Passwort ändern
-            </button>
           </div>
-
-          {/* Password change form */}
-          {showPwForm && (
-            <form
-              onSubmit={handleChangePassword}
-              className="px-3 py-2 border-t border-[var(--lx-border-soft)] flex flex-col gap-2"
-            >
-              <div>
-                <label className="lx-label">Aktuelles Passwort</label>
-                <input
-                  type="password"
-                  className="lx-input"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </div>
-              <div>
-                <label className="lx-label">Neues Passwort</label>
-                <input
-                  type="password"
-                  className="lx-input"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
-              </div>
-              <button
-                type="submit"
-                className="lx-btn lx-btn--primary lx-btn--sm lx-btn--block"
-                disabled={saving}
-              >
-                {saving ? 'Speichern…' : 'Passwort ändern'}
-              </button>
-            </form>
-          )}
 
           {/* Logout */}
           <div className="py-1 border-t border-[var(--lx-border-soft)]">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-lx-elevated/50 transition-colors"
-            >
-              <LogOut size={15} />
-              Abmelden
+            <button type="button" onClick={handleLogout} className={`${POPOVER_ITEM} hover:!text-[var(--lx-state-down)]`}>
+              <LogOut size={15} aria-hidden />
+              {t('nav.logout')}
             </button>
           </div>
         </div>

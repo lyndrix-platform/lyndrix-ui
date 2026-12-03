@@ -5,12 +5,10 @@ import { getPluginIcon } from '../../lib/icons'
 import { useAccess, can, pluginVisible } from '../../lib/access'
 import { useGlassConfig } from '../../lib/glassConfig'
 import GlassSurface from '../GlassSurface'
+import { isFaultStatus } from '../../lib/pluginStatus'
 import type { PluginOut } from '../../lib/types'
 
 const CORE_URL = import.meta.env.VITE_CORE_URL ?? 'http://localhost:8081'
-
-// Statuses the plugin manager uses to flag a module that did not come up cleanly.
-const ERROR_STATUSES = new Set(['error', 'failed', 'degraded', 'blocked'])
 
 interface Props {
   plugins: PluginOut[]
@@ -25,7 +23,7 @@ function hasReactUI(p: PluginOut): boolean {
 function StatusBadge({ plugin }: { plugin: PluginOut }) {
   const { t } = useTranslation('ui')
 
-  if (ERROR_STATUSES.has(plugin.status)) {
+  if (isFaultStatus(plugin.status)) {
     return (
       <span className="lx-badge lx-badge--down" title={plugin.error_message ?? undefined}>
         <span className="lx-dot" />
@@ -78,7 +76,7 @@ function PluginTile({
         <p className="text-sm font-semibold text-[var(--lx-text)] truncate">{plugin.name}</p>
         <div className="flex items-center gap-2 mt-1">
           <StatusBadge plugin={plugin} />
-          <span className="lx-mono text-[11px] text-[var(--lx-text-muted)]">v{plugin.version}</span>
+          <span className="lx-mono text-2xs text-[var(--lx-text-muted)]">v{plugin.version}</span>
         </div>
       </div>
 

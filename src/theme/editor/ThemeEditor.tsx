@@ -107,7 +107,7 @@ function PreviewToggle({
           <button
             key={String(o.key)}
             onClick={() => onChange(o.key)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-2xs font-medium transition-colors"
             style={{
               background: on ? 'color-mix(in srgb, var(--lx-accent) 14%, transparent)' : 'transparent',
               color: on ? 'var(--lx-accent)' : 'var(--lx-text-muted)',
@@ -498,7 +498,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex"
+      className="fixed inset-0 z-modal flex"
       style={{
         // Translucent, blurred scrim so the app + starfield bleed through softly
         // — matches the shell's "liquid glass over the themed backdrop" language
@@ -596,7 +596,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
                 <g.Icon size={15} className="shrink-0" />
                 <span className="truncate">{t(g.labelKey, { defaultValue: g.label })}</span>
                 {count ? (
-                  <span className="ml-auto text-[10px] font-semibold text-[var(--lx-accent)] tabular-nums">
+                  <span className="ml-auto text-3xs font-semibold text-[var(--lx-accent)] tabular-nums">
                     {count}
                   </span>
                 ) : null}
@@ -624,7 +624,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
                 <g.Icon size={13} className="shrink-0" />
                 <span className="whitespace-nowrap">{t(g.labelKey, { defaultValue: g.label })}</span>
                 {count ? (
-                  <span className="text-[10px] font-semibold text-[var(--lx-accent)] tabular-nums">
+                  <span className="text-3xs font-semibold text-[var(--lx-accent)] tabular-nums">
                     {count}
                   </span>
                 ) : null}
@@ -654,7 +654,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
               canvas. */}
           <div className="lg:hidden mt-6 pt-4 border-t border-[var(--lx-glass-border)]">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] inline-flex items-center gap-1.5">
+              <p className="text-3xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] inline-flex items-center gap-1.5">
                 <Eye size={12} />
                 {t('editor.preview.label', { defaultValue: 'Preview' })}
               </p>
@@ -669,7 +669,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
         {/* Sticky preview (desktop ≥lg) — Focus (active group) / Full toggle. */}
         <aside className="hidden lg:flex flex-col border-l border-[var(--lx-glass-border)] min-h-0">
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--lx-glass-border)] shrink-0">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] inline-flex items-center gap-1.5">
+            <p className="text-3xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] inline-flex items-center gap-1.5">
               <Eye size={12} />
               {t('editor.preview.label', { defaultValue: 'Preview' })}
             </p>
@@ -825,16 +825,16 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
                 if (e.key === 'Enter') submitName()
               }}
             />
-            <p className="mt-1.5 text-[11px] text-[var(--lx-text-subtle)]">
+            <p className="mt-1.5 text-2xs text-[var(--lx-text-subtle)]">
               {t('editor.save.name_hint', {
                 defaultValue: 'Lowercase letters, digits, - and _ . Used as the pack filename.',
               })}
             </p>
             {nameError && (
-              <p className="mt-1.5 text-[11px] text-[var(--lx-state-down)]">{nameError}</p>
+              <p className="mt-1.5 text-2xs text-[var(--lx-state-down)]">{nameError}</p>
             )}
             {confirmOverwrite && (
-              <p className="mt-2 text-[11px] text-[var(--lx-warning)]">
+              <p className="mt-2 text-2xs text-[var(--lx-warning)]">
                 ⚠️{' '}
                 {t('editor.save.overwrite_warn', {
                   defaultValue: 'A theme “{{id}}” already exists — saving will overwrite it.',
@@ -879,13 +879,13 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
 
             {saved.warnings.length > 0 && (
               <div className="mb-3 p-2.5 rounded-md bg-lx-warning/10 border border-lx-warning/30">
-                <p className="text-[11px] font-medium text-[var(--lx-warning)] mb-1">
+                <p className="text-2xs font-medium text-[var(--lx-warning)] mb-1">
                   {t('editor.save.warnings', {
                     defaultValue: '{{n}} validation warning(s):',
                     n: saved.warnings.length,
                   })}
                 </p>
-                <ul className="list-disc pl-4 text-[11px] text-[var(--lx-text-muted)] space-y-0.5 max-h-28 overflow-y-auto">
+                <ul className="list-disc pl-4 text-2xs text-[var(--lx-text-muted)] space-y-0.5 max-h-28 overflow-y-auto">
                   {saved.warnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
