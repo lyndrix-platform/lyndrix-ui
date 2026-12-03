@@ -63,6 +63,11 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // `coarse:` — touch screens. Used for hit areas that only need to grow
+      // where a finger, not a cursor, is doing the pointing.
+      screens: {
+        coarse: { raw: '(pointer: coarse)' },
+      },
       fontFamily: {
         sans: ['var(--lx-font-sans)'],
         mono: ['var(--lx-font-mono)'],
@@ -148,6 +153,10 @@ export default {
         DEFAULT: 'var(--lx-ease)',
       },
       zIndex: {
+        nav: 'var(--lx-z-nav)',
+        panel: 'var(--lx-z-panel)',
+        header: 'var(--lx-z-header)',
+        drawer: 'var(--lx-z-drawer)',
         dropdown: 'var(--lx-z-dropdown)',
         modal: 'var(--lx-z-modal)',
         toast: 'var(--lx-z-toast)',
