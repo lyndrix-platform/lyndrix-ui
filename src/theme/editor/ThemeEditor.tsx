@@ -834,7 +834,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
               <p className="mt-1.5 text-2xs text-[var(--lx-state-down)]">{nameError}</p>
             )}
             {confirmOverwrite && (
-              <p className="mt-2 text-2xs text-[var(--lx-warning)]">
+              <p className="mt-2 text-2xs text-[var(--lx-warning-text)]">
                 ⚠️{' '}
                 {t('editor.save.overwrite_warn', {
                   defaultValue: 'A theme “{{id}}” already exists — saving will overwrite it.',
@@ -879,7 +879,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
 
             {saved.warnings.length > 0 && (
               <div className="mb-3 p-2.5 rounded-md bg-lx-warning/10 border border-lx-warning/30">
-                <p className="text-2xs font-medium text-[var(--lx-warning)] mb-1">
+                <p className="text-2xs font-medium text-[var(--lx-warning-text)] mb-1">
                   {t('editor.save.warnings', {
                     defaultValue: '{{n}} validation warning(s):',
                     n: saved.warnings.length,

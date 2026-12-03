@@ -18,7 +18,7 @@ function Pill({ tone, children, title }: { tone: 'up' | 'down' | 'muted' | 'acce
       : tone === 'down'
         ? 'bg-lx-state-down/10 text-[var(--lx-state-down)]'
         : tone === 'warn'
-          ? 'bg-lx-warning/10 text-[var(--lx-warning)]'
+          ? 'bg-lx-warning/10 text-[var(--lx-warning-text)]'
           : tone === 'accent'
             ? 'bg-lx-accent/10 text-[var(--lx-accent)]'
             : 'bg-[var(--lx-elevated)] text-[var(--lx-text-muted)]'

@@ -270,7 +270,7 @@ export default function ThemeCard() {
               </option>
             ))}
           </select>
-          <p className="text-2xs text-[var(--lx-warning)]">
+          <p className="text-2xs text-[var(--lx-warning-text)]">
             ⚠️{' '}
             {t('appearance.theme_both_warn', {
               defaultValue: 'Changing this updates the server default for all users.',
@@ -341,7 +341,7 @@ export default function ThemeCard() {
                 </option>
               ))}
             </select>
-            <p className="text-2xs text-[var(--lx-warning)]">
+            <p className="text-2xs text-[var(--lx-warning-text)]">
               ⚠️{' '}
               {t('appearance.nicegui_warn', {
                 defaultValue: 'System default (all users).',

@@ -110,6 +110,10 @@
   /* Smallest comfortable hit area on touch screens (applied under
      `pointer: coarse` only — mouse layouts keep their density). */
   --lx-touch-target: 2.75rem;
+  /* Warning colour for *text*. The warning hue itself is a fill colour (amber on
+     white is ~2:1); mixed with the text colour it stays amber but reads in both
+     modes. Follows whatever --lx-warning / --lx-text a theme sets. */
+  --lx-warning-text: color-mix(in srgb, var(--lx-warning) 55%, var(--lx-text));
   /* Veil between the themed backdrop image and the page content, so text that
      sits directly on the page (titles, tabs, labels) stays readable over a busy
      image. `transparent` turns it off. */
@@ -278,14 +282,23 @@ body::before {
    the host syncs from the user's glass config. The frosting + SVG displacement
    live on a `::before` warp layer behind the card content (you can't put
    `filter: url()` on the card itself or it would distort the text too). */
-html.lx-glass-all .lx-card {
+/* The positioning the warp layer needs carries no specificity (:where), so a
+   card or a card child that is itself sticky, fixed or absolute keeps its own
+   position — previously this rule out-ranked every utility class. */
+:where(html.lx-glass-all .lx-card) {
   position: relative;
+}
+html.lx-glass-all .lx-card {
   overflow: hidden;
+}
+/* `.lx-card-accent` already uses ::before for its stripe. Those cards keep the
+   plain CSS glass instead of having the stripe turned into the warp layer. */
+html.lx-glass-all .lx-card:not(.lx-card-accent) {
   /* Move the frost off the card onto the warp layer to avoid double-blur. */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html.lx-glass-all .lx-card::before {
+html.lx-glass-all .lx-card:not(.lx-card-accent)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -296,7 +309,7 @@ html.lx-glass-all .lx-card::before {
   filter: url(#lx-glass-filter);
 }
 /* Lift the card's real content above the warp pseudo-element. */
-html.lx-glass-all .lx-card > * {
+:where(html.lx-glass-all .lx-card) > * {
   position: relative;
 }
 
@@ -409,7 +422,9 @@ html.lx-glass-all .lx-card > * {
 }
 .lx-btn--primary {
   background: linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2));
-  color: var(--lx-bg);
+  /* The token for text on the accent. --lx-bg happened to match it in dark
+     themes but is white in light ones, which put white on cyan (~3.5:1). */
+  color: var(--lx-on-accent-text);
   font-weight: 600;
 }
 .lx-btn--primary:not(:disabled):hover {
