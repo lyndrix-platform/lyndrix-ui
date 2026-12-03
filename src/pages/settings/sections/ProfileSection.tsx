@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Copy, Check, Trash2, MonitorSmartphone, LogOut } from 'lucide-react'
 import { apiFetch, getToken } from '../../../lib/api'
+import { toast } from '../../../lib/toast'
 import { preferencesClient } from '../../../lib/preferences'
 import type { ApiKeyOut, UserOut } from '../../../lib/types'
 import { Card, Field, SectionTitle, SaveButton, StatusMsg, inputCls } from '../shared'
@@ -108,6 +109,32 @@ interface MeResponse extends UserOut {
   is_system: boolean
 }
 
+/**
+ * Revoking a key or session cannot be undone and breaks whatever uses it, so the
+ * bin only arms the action; a second, labelled press carries it out.
+ */
+function RevokeControl({ label, onConfirm, pending }: { label: string; onConfirm: () => void; pending?: boolean }) {
+  const { t } = useTranslation('ui')
+  const [armed, setArmed] = useState(false)
+  if (!armed) {
+    return (
+      <button type="button" onClick={() => setArmed(true)} className="lx-icon-btn shrink-0" aria-label={label} title={label}>
+        <Trash2 size={14} aria-hidden />
+      </button>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label={label}>
+      <button type="button" autoFocus onClick={onConfirm} disabled={pending} className="lx-btn lx-btn--danger lx-btn--sm">
+        {t('profile_section.revoke_yes', { defaultValue: 'Widerrufen' })}
+      </button>
+      <button type="button" onClick={() => setArmed(false)} className="lx-btn lx-btn--ghost lx-btn--sm">
+        {t('plugins_page.cancel')}
+      </button>
+    </div>
+  )
+}
+
 export default function ProfileSection(_: {
   config: Record<string, unknown>
   envLocked: string[]
@@ -209,6 +236,7 @@ export default function ProfileSection(_: {
     mutationFn: (keyId: string) =>
       apiFetch(`/api/users/${me!.username}/api-keys/${keyId}`, { method: 'DELETE' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['profile-api-keys', me?.username] }),
+    onError: (err) => toast.error(err instanceof Error ? err.message : t('common.error')),
   })
 
   // ── Sessions ──────────────────────────────────────────────────────────────
@@ -229,7 +257,10 @@ export default function ProfileSection(_: {
       return others.length
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['profile-api-keys', me?.username] }),
+    onError: (err) => toast.error(err instanceof Error ? err.message : t('common.error')),
+    onSettled: () => setConfirmOthers(false),
   })
+  const [confirmOthers, setConfirmOthers] = useState(false)
 
   function copyToken() {
     if (!createdToken) return
@@ -322,7 +353,7 @@ export default function ProfileSection(_: {
               className="flex items-center justify-between px-3 py-2 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-border-soft)] text-sm"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <MonitorSmartphone size={15} className="shrink-0 text-[var(--lx-text-muted)]" />
+                <MonitorSmartphone size={15} className="shrink-0 text-[var(--lx-text-muted)]" aria-hidden />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-[var(--lx-text)] font-medium truncate">
@@ -341,27 +372,41 @@ export default function ProfileSection(_: {
                 </div>
               </div>
               {!isCurrent(s) && (
-                <button
-                  onClick={() => revokeKeyMut.mutate(s.id)}
-                  className="p-1 shrink-0 text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)]"
-                  title={t('profile_section.session_revoke')}
-                >
-                  <Trash2 size={13} />
-                </button>
+                <RevokeControl
+                  label={t('profile_section.session_revoke')}
+                  pending={revokeKeyMut.isPending && revokeKeyMut.variables === s.id}
+                  onConfirm={() => revokeKeyMut.mutate(s.id)}
+                />
               )}
             </div>
           ))}
         </div>
-        {sessions.some((s) => !isCurrent(s)) && (
-          <button
-            onClick={() => revokeOthersMut.mutate()}
-            disabled={revokeOthersMut.isPending}
-            className="lx-btn lx-btn--secondary lx-btn--sm inline-flex items-center gap-1.5"
-          >
-            <LogOut size={13} />
-            {t('profile_section.sessions_revoke_others')}
-          </button>
-        )}
+        {sessions.some((s) => !isCurrent(s)) &&
+          (confirmOthers ? (
+            <div className="flex flex-wrap items-center gap-2" role="group">
+              <span className="text-xs text-[var(--lx-text)]">
+                {t('profile_section.sessions_revoke_others_confirm', {
+                  defaultValue: 'Alle anderen Sitzungen abmelden?',
+                })}
+              </span>
+              <button
+                type="button"
+                onClick={() => revokeOthersMut.mutate()}
+                disabled={revokeOthersMut.isPending}
+                className="lx-btn lx-btn--danger lx-btn--sm"
+              >
+                {t('profile_section.revoke_yes', { defaultValue: 'Widerrufen' })}
+              </button>
+              <button type="button" onClick={() => setConfirmOthers(false)} className="lx-btn lx-btn--ghost lx-btn--sm">
+                {t('plugins_page.cancel')}
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmOthers(true)} className="lx-btn lx-btn--secondary lx-btn--sm">
+              <LogOut size={13} aria-hidden />
+              {t('profile_section.sessions_revoke_others')}
+            </button>
+          ))}
       </Card>
 
       {/* ── API Keys ── */}
@@ -370,7 +415,7 @@ export default function ProfileSection(_: {
 
         {createdToken && (
           <div className="mb-4 p-3 rounded-md bg-lx-state-up/10 border border-lx-state-up/30">
-            <p className="text-xs text-[var(--lx-state-up)] mb-1 font-medium">
+            <p className="text-xs text-[var(--lx-text)] mb-1 font-semibold">
               {t('profile_section.key_once_visible')}
             </p>
             <div className="flex items-center gap-2">
@@ -378,16 +423,16 @@ export default function ProfileSection(_: {
                 {createdToken}
               </code>
               <button
+                type="button"
                 onClick={copyToken}
-                className="shrink-0 p-1.5 rounded text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+                className="lx-icon-btn shrink-0"
+                aria-label={t('profile_section.copy_key', { defaultValue: 'Schlüssel kopieren' })}
+                title={t('profile_section.copy_key', { defaultValue: 'Schlüssel kopieren' })}
               >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
               </button>
             </div>
-            <button
-              onClick={() => setCreatedToken(null)}
-              className="mt-2 text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
-            >
+            <button type="button" onClick={() => setCreatedToken(null)} className="lx-btn lx-btn--ghost lx-btn--sm mt-2 -ml-2">
               {t('common.close')}
             </button>
           </div>
@@ -402,40 +447,37 @@ export default function ProfileSection(_: {
               key={k.id}
               className="flex items-center justify-between px-3 py-2 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-border-soft)] text-sm"
             >
-              <div>
-                <span className="text-[var(--lx-text)] font-medium">{k.label}</span>
+              <div className="min-w-0">
+                <span className="text-[var(--lx-text)] font-medium break-words">{k.label}</span>
                 <span className="ml-2 text-xs text-[var(--lx-text-muted)] font-mono">{k.prefix}…</span>
               </div>
-              <button
-                onClick={() => revokeKeyMut.mutate(k.id)}
-                className="p-1 text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)]"
-                title={t('profile_section.revoke_key')}
-              >
-                <Trash2 size={13} />
-              </button>
+              <RevokeControl
+                label={t('profile_section.revoke_key')}
+                pending={revokeKeyMut.isPending && revokeKeyMut.variables === k.id}
+                onConfirm={() => revokeKeyMut.mutate(k.id)}
+              />
             </div>
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <form
+          className="flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            createKeyMut.mutate()
+          }}
+        >
           <input
-            className={`${inputCls} flex-1`}
+            className={`${inputCls} flex-1 min-w-40`}
+            aria-label={t('profile_section.key_label_placeholder')}
             placeholder={t('profile_section.key_label_placeholder')}
             value={newKeyLabel}
             onChange={(e) => setNewKeyLabel(e.target.value)}
           />
-          <button
-            onClick={() => createKeyMut.mutate()}
-            disabled={createKeyMut.isPending}
-            className="px-3 py-1.5 rounded-md text-sm font-medium disabled:opacity-40 hover:opacity-90 transition-opacity"
-            style={{
-              background: 'linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2))',
-              color: 'var(--lx-bg)',
-            }}
-          >
+          <button type="submit" disabled={createKeyMut.isPending} className="lx-btn lx-btn--primary">
             {t('profile_section.create_key')}
           </button>
-        </div>
+        </form>
       </Card>
     </div>
   )

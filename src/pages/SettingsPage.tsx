@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader'
 import { Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
@@ -61,23 +62,22 @@ export default function SettingsPage() {
   }
 
   const overviewHeader = (
-    <div className="mb-6 flex items-start justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold text-[var(--lx-text)] tracking-tight">
-          {t('settings.title')}
-        </h1>
-        <p className="text-sm text-[var(--lx-text-muted)] mt-1">{t('settings.subtitle')}</p>
-      </div>
-      {envLocked.length > 0 && (
-        <div
-          title={t('settings.env_global_hint')}
-          className="shrink-0 flex items-center gap-1.5 text-2xs leading-tight text-[var(--lx-warning)] bg-lx-warning/10 border border-lx-warning/20 px-2.5 py-1.5 rounded-md max-w-[280px]"
-        >
-          <Lock size={12} className="shrink-0" />
-          <span>{t('settings.env_global_warning', { count: envLocked.length })}</span>
-        </div>
-      )}
-    </div>
+    <PageHeader
+      title={t('settings.title')}
+      subtitle={t('settings.subtitle')}
+      actions={
+        envLocked.length > 0 && (
+          // The explanation is on the page, not only in a tooltip.
+          <p className="flex items-start gap-2 text-xs text-[var(--lx-text)] bg-lx-warning/10 border border-lx-warning/30 px-3 py-2 rounded-md sm:max-w-sm">
+            <Lock size={13} className="mt-0.5 shrink-0 text-[var(--lx-warning-text)]" aria-hidden />
+            <span>
+              <span className="font-semibold">{t('settings.env_global_warning', { count: envLocked.length })}</span>
+              <span className="block text-[var(--lx-text-muted)] mt-0.5">{t('settings.env_global_hint')}</span>
+            </span>
+          </p>
+        )
+      }
+    />
   )
 
   const sectionBody = ActiveComponent && (
@@ -100,14 +100,15 @@ export default function SettingsPage() {
       <div className="max-w-5xl mx-auto px-4 py-6">
         <button
           onClick={back}
-          className="lx-btn lx-btn--ghost lx-btn--sm mb-4 inline-flex items-center gap-1"
+          type="button"
+          className="lx-btn lx-btn--ghost lx-btn--sm mb-4 -ml-2"
         >
-          <ChevronLeft size={16} /> {t('settings.back')}
+          <ChevronLeft size={16} aria-hidden /> {t('settings.back')}
         </button>
         {/* Mobile keeps the section header — it's the only place the name appears */}
         <div className="mb-5 flex items-center gap-3">
           <span className="grid place-items-center w-9 h-9 rounded-lg bg-[var(--lx-elevated)] text-[var(--lx-accent)]">
-            <activeDef.Icon size={18} />
+            <activeDef.Icon size={18} aria-hidden />
           </span>
           <h1 className="text-lg font-semibold text-[var(--lx-text)] tracking-tight">
             {t(activeDef.labelKey)}
@@ -121,7 +122,7 @@ export default function SettingsPage() {
   // ── Desktop overview (tile grid) ──────────────────────────────────────────
   if (!activeDef) {
     return (
-      <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
+      <div className="max-w-6xl mx-auto px-6 py-8 md:px-8">
         {overviewHeader}
         <SettingsTileGrid sections={visibleSections} onSelect={selectSection} />
       </div>
@@ -130,7 +131,8 @@ export default function SettingsPage() {
 
   // ── Desktop split-view — no section title on the right, rail shows active ──
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 md:px-8 transition-[max-width] duration-300">
+    // Same width as the overview: choosing a section must not shift the header.
+    <div className="max-w-6xl mx-auto px-6 py-8 md:px-8">
       {overviewHeader}
       <div className="grid grid-cols-[260px_1fr] gap-6 items-start">
         <div className="lx-card p-3 sticky top-6">

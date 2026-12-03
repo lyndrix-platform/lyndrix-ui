@@ -14,11 +14,12 @@ export function SettingsTileGrid({
       {sections.map((s) => (
         <button
           key={s.id}
+          type="button"
           onClick={() => onSelect(s.id)}
-          className="lx-card lx-card-hover p-5 sm:p-6 flex flex-col items-center justify-center gap-3 text-center min-h-[120px] sm:min-h-[150px]"
+          className="lx-card lx-card-hover p-5 sm:p-6 flex flex-col items-center justify-center gap-3 text-center min-h-[104px] sm:min-h-[128px]"
         >
           <span className="grid place-items-center text-[var(--lx-accent)]">
-            <s.Icon size={44} strokeWidth={1.75} />
+            <s.Icon size={32} strokeWidth={1.75} aria-hidden />
           </span>
           <span className="text-sm font-medium text-[var(--lx-text)]">{t(s.labelKey)}</span>
         </button>
@@ -38,12 +39,13 @@ export function SettingsRail({
 }) {
   const { t } = useTranslation('ui')
   return (
-    <nav className="flex flex-col gap-1.5">
+    <nav className="flex flex-col gap-1.5" aria-label={t('settings.title')}>
       {sections.map((s) => {
         const active = s.id === activeId
         return (
           <button
             key={s.id}
+            type="button"
             onClick={() => onSelect(s.id)}
             aria-current={active ? 'page' : undefined}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors border ${
@@ -52,7 +54,7 @@ export function SettingsRail({
                 : 'text-[var(--lx-text-muted)] hover:bg-[var(--lx-surface)] border-transparent'
             }`}
           >
-            <s.Icon size={18} className={active ? 'text-[var(--lx-accent)]' : ''} />
+            <s.Icon size={18} className={active ? 'text-[var(--lx-accent)]' : ''} aria-hidden />
             <span className="text-sm font-medium">{t(s.labelKey)}</span>
           </button>
         )
