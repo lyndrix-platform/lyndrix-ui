@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Check, Pencil, X } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
+import { toast } from '../../lib/toast'
 import { useGreeting } from '../../lib/useGreeting'
 import type { MeResponse } from '../../lib/auth'
 import type { HealthResponse, VaultStatusResponse } from '../../lib/types'
@@ -32,6 +33,7 @@ export default function WelcomeSection({ me, health, vaultStatus }: Props) {
       queryClient.invalidateQueries({ queryKey: ['me'] })
       setEditing(false)
     },
+    onError: (err) => toast.error(err instanceof Error ? err.message : t('common.error')),
   })
 
   function startEdit() {
@@ -53,7 +55,10 @@ export default function WelcomeSection({ me, health, vaultStatus }: Props) {
     if (e.key === 'Escape') cancelEdit()
   }
 
-  const vaultLabel = vaultStatus?.ui_state ?? '…'
+  const vaultFallback: Record<string, string> = { ready: 'Bereit', needs_unseal: 'Versiegelt', needs_init: 'Nicht initialisiert' }
+  const vaultLabel = vaultStatus
+    ? t(`dashboard.vault_state_${vaultStatus.ui_state}`, { defaultValue: vaultFallback[vaultStatus.ui_state] ?? vaultStatus.ui_state })
+    : '…'
   const coreVersion = health?.core_version ? `v${health.core_version}` : '…'
   const roles = me?.roles?.join(', ') ?? ''
 
@@ -71,52 +76,48 @@ export default function WelcomeSection({ me, health, vaultStatus }: Props) {
             <div className="flex items-center gap-2">
               <input
                 autoFocus
+                aria-label={t('profile_section.display_name')}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className={[
-                  'bg-transparent border-b border-[var(--lx-accent)] outline-none',
-                  'text-2xl font-light text-[var(--lx-text)] w-48',
-                ].join(' ')}
+                className="lx-input !w-56 text-lg"
               />
               <button
+                type="button"
                 onClick={saveEdit}
                 disabled={mutation.isPending}
-                className="text-[var(--lx-accent)] hover:opacity-80 transition-opacity disabled:opacity-40"
+                className="lx-icon-btn text-[var(--lx-accent)]"
                 title={t('dashboard.save_name')}
+                aria-label={t('dashboard.save_name')}
               >
-                <Check size={16} />
+                <Check size={16} aria-hidden />
               </button>
               <button
+                type="button"
                 onClick={cancelEdit}
-                className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] transition-colors"
+                className="lx-icon-btn"
                 title={t('dashboard.cancel_edit')}
+                aria-label={t('dashboard.cancel_edit')}
               >
-                <X size={16} />
+                <X size={16} aria-hidden />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2 group">
               <h1 className="text-2xl font-light text-[var(--lx-text)]">
                 {greeting},{' '}
-                <span
-                  className="font-semibold"
-                  style={{
-                    background: 'linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2))',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  {displayName}
-                </span>
+                {/* The gradient is the wordmark's; a person's name is plain text. */}
+                <span className="font-semibold">{displayName}</span>
               </h1>
+              {/* Revealed on hover with a mouse; always there for keyboard and touch. */}
               <button
+                type="button"
                 onClick={startEdit}
-                className="text-[var(--lx-text-muted)] opacity-0 group-hover:opacity-100 transition-opacity hover:text-[var(--lx-text)]"
+                className="lx-icon-btn opacity-0 group-hover:opacity-100 focus-visible:opacity-100 coarse:opacity-100 transition-opacity"
                 title={t('dashboard.edit_name')}
+                aria-label={t('dashboard.edit_name')}
               >
-                <Pencil size={13} />
+                <Pencil size={13} aria-hidden />
               </button>
             </div>
           )}
@@ -125,8 +126,9 @@ export default function WelcomeSection({ me, health, vaultStatus }: Props) {
         {/* System status — top right */}
         <p className="text-xs text-[var(--lx-text-muted)] shrink-0 pt-1.5">
           <span
+            aria-hidden
             className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle ${
-              coreHealthy ? 'bg-[var(--lx-state-up)]' : 'bg-[var(--lx-state-down)]'
+              !health ? 'bg-[var(--lx-state-unknown)]' : coreHealthy ? 'bg-[var(--lx-state-up)]' : 'bg-[var(--lx-state-down)]'
             }`}
           />
           Core {coreVersion} · Vault {vaultLabel}
