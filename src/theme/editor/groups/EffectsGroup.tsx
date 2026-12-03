@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { SliderField, TextField, PresetRow, GroupSubhead } from '../controls'
 import GlassSurface from '../../../components/GlassSurface'
+import Switch from '../../../components/Switch'
 import { effectiveScalar, isScalarEdited } from '../draft'
 import { cssVarTools } from './cssVars'
 import type { GroupProps } from './common'
@@ -17,24 +18,6 @@ import {
 //  2. The liquid-glass config (BROWSER-ONLY) — the engine has no glass token
 //     category, so these values are NEVER part of the draft/pack; they persist
 //     to localStorage via glassConfig.ts.
-
-function Switch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors"
-      style={{ background: checked ? 'var(--lx-accent)' : 'var(--lx-elevated)' }}
-    >
-      <span
-        className="inline-block h-4 w-4 rounded-full bg-white transition-transform"
-        style={{ transform: checked ? 'translateX(18px)' : 'translateX(2px)' }}
-      />
-    </button>
-  )
-}
 
 const GLASS_MODES: { id: GlassMode; label: string }[] = [
   { id: 'standard', label: 'Standard' },
@@ -123,7 +106,7 @@ export default function EffectsGroup({ draft, dispatch, mode, baseCssVars }: Gro
       {/* ── Liquid-glass config (browser only) ───────────────────────────── */}
       <div className="border-t border-[var(--lx-border-soft)] pt-4 flex flex-col gap-4">
       <GroupSubhead>{t('editor.effects.glass', { defaultValue: 'Liquid glass' })}</GroupSubhead>
-      <p className="text-[11px] text-[var(--lx-accent)]">
+      <p className="text-2xs text-[var(--lx-accent)]">
         {t('editor.effects.scope_note', {
           defaultValue: 'This browser only — not saved to a theme pack.',
         })}
@@ -133,10 +116,10 @@ export default function EffectsGroup({ draft, dispatch, mode, baseCssVars }: Gro
         <span className="text-sm font-medium text-[var(--lx-text)]">
           {t('appearance.glass_title', { defaultValue: 'Glass effect' })}
         </span>
-        <Switch checked={cfg.enabled} onChange={(v) => setGlassConfig({ enabled: v })} />
+        <Switch label={t('appearance.glass_title', { defaultValue: 'Glass effect' })} checked={cfg.enabled} onChange={(v) => setGlassConfig({ enabled: v })} />
       </div>
 
-      <p className="text-xs text-[var(--lx-warning)] -mt-2">
+      <p className="text-xs text-[var(--lx-warning-text)] -mt-2">
         ⚠️{' '}
         {t('appearance.glass_warn', {
           defaultValue:
@@ -151,14 +134,14 @@ export default function EffectsGroup({ draft, dispatch, mode, baseCssVars }: Gro
               <p className="text-sm font-medium text-[var(--lx-text)]">
                 {t('appearance.glass_alltiles', { defaultValue: 'Apply to all tiles' })}
               </p>
-              <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">
+              <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">
                 {t('appearance.glass_alltiles_desc', {
                   defaultValue:
                     'Glass on every dashboard tile, not just the stat tiles. Each tile adds a GPU pass — turn off if it feels laggy.',
                 })}
               </p>
             </div>
-            <Switch checked={cfg.allTiles} onChange={(v) => setGlassConfig({ allTiles: v })} />
+            <Switch label={t('appearance.glass_alltiles', { defaultValue: 'Apply to all tiles' })} checked={cfg.allTiles} onChange={(v) => setGlassConfig({ allTiles: v })} />
           </div>
 
           {/* Live preview over the active backdrop */}
@@ -175,13 +158,13 @@ export default function EffectsGroup({ draft, dispatch, mode, baseCssVars }: Gro
             <div className="grid grid-cols-2 gap-3">
               <GlassSurface radius={cfg.cornerRadius}>
                 <div className="px-4 py-3">
-                  <p className="text-[11px] text-[var(--lx-text-muted)]">{t('dashboard.core')}</p>
+                  <p className="text-2xs text-[var(--lx-text-muted)]">{t('dashboard.core')}</p>
                   <p className="text-base font-semibold text-[var(--lx-text)]">v0.4.0</p>
                 </div>
               </GlassSurface>
               <GlassSurface radius={cfg.cornerRadius}>
                 <div className="px-4 py-3">
-                  <p className="text-[11px] text-[var(--lx-text-muted)]">{t('dashboard.vault')}</p>
+                  <p className="text-2xs text-[var(--lx-text-muted)]">{t('dashboard.vault')}</p>
                   <p className="text-base font-semibold text-[var(--lx-text)]">ready</p>
                 </div>
               </GlassSurface>
@@ -259,13 +242,13 @@ export default function EffectsGroup({ draft, dispatch, mode, baseCssVars }: Gro
               <p className="text-sm font-medium text-[var(--lx-text)]">
                 {t('appearance.glass_overlight', { defaultValue: 'Over Light' })}
               </p>
-              <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">
+              <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">
                 {t('appearance.glass_overlight_desc', {
                   defaultValue: 'Darkens the glass for better contrast on bright backgrounds.',
                 })}
               </p>
             </div>
-            <Switch checked={cfg.overLight} onChange={(v) => setGlassConfig({ overLight: v })} />
+            <Switch label={t('appearance.glass_overlight', { defaultValue: 'Over Light' })} checked={cfg.overLight} onChange={(v) => setGlassConfig({ overLight: v })} />
           </div>
 
           <div>

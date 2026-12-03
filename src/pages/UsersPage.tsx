@@ -1,7 +1,12 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Plus } from 'lucide-react'
 import { apiFetch } from '../lib/api'
+import Dialog from '../components/Dialog'
+import PageHeader from '../components/PageHeader'
+import { ErrorBlock, LoadingBlock } from '../components/PageState'
+import Tabs from '../components/Tabs'
 import { isSystemFlag } from './users/permissionModel'
 import { errorMessage, useUsers } from './users/queries'
 import { Avatar, Badge, Chip, inputCls } from './users/shared'
@@ -13,6 +18,7 @@ import GroupsTab from './users/GroupsTab'
 function CreateUserModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('ui')
   const qc = useQueryClient()
+  const formId = useId()
   const [form, setForm] = useState({ username: '', password: '', full_name: '', email: '' })
   const [error, setError] = useState<string | null>(null)
 
@@ -25,47 +31,61 @@ function CreateUserModal({ onClose }: { onClose: () => void }) {
     onError: (e) => setError(errorMessage(e, t('common.error'))),
   })
 
-  const fields: { label: string; key: keyof typeof form; type?: string }[] = [
-    { label: t('users_page.field_username'), key: 'username' },
-    { label: t('users_page.field_password'), key: 'password', type: 'password' },
-    { label: t('users_page.field_full_name'), key: 'full_name' },
-    { label: t('users_page.field_email'), key: 'email' },
+  const fields: { label: string; key: keyof typeof form; type?: string; autoComplete: string }[] = [
+    { label: t('users_page.field_username'), key: 'username', autoComplete: 'off' },
+    { label: t('users_page.field_password'), key: 'password', type: 'password', autoComplete: 'new-password' },
+    { label: t('users_page.field_full_name'), key: 'full_name', autoComplete: 'off' },
+    { label: t('users_page.field_email'), key: 'email', type: 'email', autoComplete: 'off' },
   ]
+  const canSubmit = !!form.username && !!form.password && !mut.isPending
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-[var(--lx-scrim)]" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-sm bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 rounded-lg border border-[var(--lx-border-soft)] p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium text-[var(--lx-text)]">{t('users_page.create_user_title')}</h3>
-          <button type="button" onClick={onClose} className="text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]">
-            ✕
+    <Dialog
+      title={t('users_page.create_user_title')}
+      onClose={onClose}
+      size="sm"
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="lx-btn lx-btn--secondary">
+            {t('plugins_page.cancel')}
           </button>
-        </div>
-        <div className="flex flex-col gap-3">
-          {fields.map(({ label, key, type }) => (
-            <div key={key} className="flex flex-col gap-1">
-              <label className="lx-label">{label}</label>
-              <input
-                className={inputCls}
-                type={type ?? 'text'}
-                value={form[key]}
-                onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-              />
-            </div>
-          ))}
-          {error && <p className="text-xs text-[var(--lx-state-down)]">{error}</p>}
-          <button
-            type="button"
-            onClick={() => mut.mutate()}
-            disabled={!form.username || !form.password || mut.isPending}
-            className="lx-btn lx-btn--primary lx-btn--block mt-2"
-          >
+          <button type="submit" form={formId} disabled={!canSubmit} className="lx-btn lx-btn--primary">
             {mut.isPending ? t('users_page.creating') : t('users_page.create')}
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (canSubmit) mut.mutate()
+        }}
+      >
+        {fields.map(({ label, key, type, autoComplete }, i) => (
+          <div key={key}>
+            <label htmlFor={`${formId}-${key}`} className="lx-label">
+              {label}
+            </label>
+            <input
+              id={`${formId}-${key}`}
+              className={inputCls}
+              type={type ?? 'text'}
+              autoComplete={autoComplete}
+              data-autofocus={i === 0 ? '' : undefined}
+              value={form[key]}
+              onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+            />
+          </div>
+        ))}
+        {error && (
+          <p role="alert" className="text-xs text-[var(--lx-state-down)]">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
   )
 }
 
@@ -77,21 +97,32 @@ function UsersTab() {
   const { t } = useTranslation('ui')
   const [selectedName, setSelectedName] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  const { data: users } = useUsers()
+  const { data: users, isLoading, isError, error, refetch, isFetching } = useUsers()
   // Derived from the list so the panel refreshes after every save.
   const selectedUser = users?.find((u) => u.username === selectedName) ?? null
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <span className="lx-eyebrow">{t('users_page.user_count', { count: users?.length ?? 0 })}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        {/* No count while it is unknown — "0 users" during a load or a failure is a false statement. */}
+        <span className="text-xs text-[var(--lx-text-muted)]">
+          {users ? t('users_page.user_count', { count: users.length }) : ''}
+        </span>
         <button type="button" onClick={() => setCreating(true)} className="lx-btn lx-btn--primary lx-btn--sm">
-          <span className="material-icons" style={{ fontSize: 16 }}>
-            add
-          </span>
+          <Plus size={14} aria-hidden />
           {t('users_page.create_user_btn')}
         </button>
       </div>
+
+      {isLoading && <LoadingBlock />}
+      {isError && !users && (
+        <ErrorBlock
+          title={t('users_page.load_failed', { defaultValue: 'Die Benutzerliste konnte nicht geladen werden.' })}
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      )}
 
       <div className="flex flex-col gap-1">
         {(users ?? []).map((u) => {
@@ -103,7 +134,8 @@ function UsersTab() {
               type="button"
               key={u.username}
               onClick={() => setSelectedName(u.username)}
-              className="flex items-center justify-between gap-3 px-4 py-3 rounded-md text-left bg-[var(--lx-surface-glass)] backdrop-blur-[var(--lx-blur-md)] backdrop-saturate-150 border border-[var(--lx-border-soft)] hover:border-[var(--lx-accent)] cursor-pointer transition-colors"
+              aria-haspopup="dialog"
+              className="group flex items-center justify-between gap-3 px-4 py-3 rounded-md text-left bg-[var(--lx-surface-glass)] border border-[var(--lx-border-soft)] hover:border-[var(--lx-accent)] cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar name={u.username} />
@@ -149,23 +181,9 @@ export default function UsersPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold text-[var(--lx-text)] tracking-tight">{t('users_page.page_title')}</h1>
-        <p className="text-sm text-[var(--lx-text-muted)] mt-1">{t('users_page.page_subtitle')}</p>
-      </div>
+      <PageHeader title={t('users_page.page_title')} subtitle={t('users_page.page_subtitle')} />
 
-      <div className="lx-tabs mb-6">
-        {tabs.map((tab_) => (
-          <button
-            key={tab_.id}
-            type="button"
-            onClick={() => setTab(tab_.id)}
-            className={`lx-tab ${tab === tab_.id ? 'lx-tab--active' : ''}`}
-          >
-            {tab_.label}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={tabs} active={tab} onChange={setTab} label={t('users_page.page_title')} className="mb-6" />
 
       {tab === 'users' && <UsersTab />}
       {tab === 'groups' && <GroupsTab />}

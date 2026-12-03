@@ -9,8 +9,9 @@ const IS_FIREFOX =
 export interface GlassSurfaceProps {
   children: React.ReactNode
   className?: string
-  /** Corner radius override (defaults to the user's glass config). */
-  radius?: number
+  /** Corner radius override (defaults to the user's glass config). A number is
+   *  px; pass a token (`var(--lx-radius-2xl)`) to follow the theme's scale. */
+  radius?: number | string
   /** Apply the `.lx-card-hover` lift. */
   hover?: boolean
   onClick?: () => void

@@ -117,7 +117,7 @@ function DesiredPluginsPicker({
               />
               <div className="min-w-0 flex-1">
                 <div className="text-sm text-[var(--lx-text)] truncate">{mp.name}</div>
-                <div className="text-[10px] text-[var(--lx-text-muted)] lx-mono truncate">
+                <div className="text-3xs text-[var(--lx-text-muted)] lx-mono truncate">
                   {mp.repo_url}
                 </div>
               </div>
@@ -143,7 +143,7 @@ function DesiredPluginsPicker({
         <p className="text-xs text-[var(--lx-state-up)] mt-2">{t('plugins_config.picker_saved')}</p>
       )}
       {locked && (
-        <p className="text-[10px] text-[var(--lx-text-muted)] mt-2">
+        <p className="text-3xs text-[var(--lx-text-muted)] mt-2">
           {t('plugins_config.picker_locked')}
         </p>
       )}

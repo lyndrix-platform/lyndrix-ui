@@ -162,7 +162,7 @@ export default function SettingsForm({
                     </label>
                     {isLocked && <EnvHint envVar={envVar} envValue={envValue} />}
                     {hintOf(m) && (
-                      <p className="text-[10px] text-[var(--lx-text-muted)]">{hintOf(m)}</p>
+                      <p className="text-3xs text-[var(--lx-text-muted)]">{hintOf(m)}</p>
                     )}
                   </div>
                 )

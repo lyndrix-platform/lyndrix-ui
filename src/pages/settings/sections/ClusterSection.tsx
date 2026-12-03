@@ -14,16 +14,16 @@ import LogModal from '../../../components/LogModal'
 function Pill({ tone, children, title }: { tone: 'up' | 'down' | 'muted' | 'accent' | 'warn'; children: React.ReactNode; title?: string }) {
   const cls =
     tone === 'up'
-      ? 'bg-[var(--lx-state-up)]/10 text-[var(--lx-state-up)]'
+      ? 'bg-lx-state-up/10 text-[var(--lx-state-up)]'
       : tone === 'down'
-        ? 'bg-[var(--lx-state-down)]/10 text-[var(--lx-state-down)]'
+        ? 'bg-lx-state-down/10 text-[var(--lx-state-down)]'
         : tone === 'warn'
-          ? 'bg-[var(--lx-warning)]/10 text-[var(--lx-warning)]'
+          ? 'bg-lx-warning/10 text-[var(--lx-warning-text)]'
           : tone === 'accent'
-            ? 'bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+            ? 'bg-lx-accent/10 text-[var(--lx-accent)]'
             : 'bg-[var(--lx-elevated)] text-[var(--lx-text-muted)]'
   return (
-    <span title={title} className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${cls}`}>
+    <span title={title} className={`inline-flex items-center gap-1 text-2xs px-2 py-0.5 rounded-full whitespace-nowrap ${cls}`}>
       {children}
     </span>
   )
@@ -161,7 +161,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
         </SectionTitle>
         <div className="overflow-x-auto -mx-2">
           <table className="w-full text-xs min-w-[560px]">
-            <thead className="text-[var(--lx-text-muted)] uppercase tracking-wide text-[10px]">
+            <thead className="text-[var(--lx-text-muted)] uppercase tracking-wide text-3xs">
               <tr>
                 <th className="text-left px-2 py-1 font-medium">{t('cluster.instance_id')}</th>
                 <th className="text-left px-2 py-1 font-medium">{t('cluster.hostname')}</th>
@@ -236,7 +236,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
                   <li key={l.name} className="py-2 flex items-center justify-between gap-3 flex-wrap">
                     <div className="min-w-0">
                       <p className="text-sm font-mono text-[var(--lx-text)] truncate">{l.name}</p>
-                      <p className="text-[11px] text-[var(--lx-text-muted)]">
+                      <p className="text-2xs text-[var(--lx-text-muted)]">
                         {t('cluster.holder')}: <span className="font-mono">{l.holder ?? '—'}</span>
                         {mine && ` (${t('cluster.you')})`} · {l.expired ? t('cluster.expired') : t('cluster.expires_in', { seconds: Math.max(0, Math.round(l.remaining_s)) })}
                       </p>
@@ -263,7 +263,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
             </ul>
           )}
           {s.leases.wanted.length > 0 && (
-            <p className="mt-3 text-[11px] text-[var(--lx-text-muted)]">
+            <p className="mt-3 text-2xs text-[var(--lx-text-muted)]">
               {t('cluster.wanted_here')}: <span className="font-mono">{s.leases.wanted.join(', ')}</span>
             </p>
           )}
@@ -283,7 +283,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
                 <li key={p.plugin_id} className="py-2 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm text-[var(--lx-text)] truncate">{p.name}</p>
-                    <p className="text-[11px] text-[var(--lx-text-muted)] font-mono truncate">{p.placement}{p.lease ? ` · ${p.lease}` : ''}</p>
+                    <p className="text-2xs text-[var(--lx-text-muted)] font-mono truncate">{p.placement}{p.lease ? ` · ${p.lease}` : ''}</p>
                   </div>
                   <span className="flex gap-1 shrink-0">
                     {p.status === 'remote' ? (
@@ -315,7 +315,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
               <li key={w.name} className="py-2 flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
                   <p className="text-sm font-mono text-[var(--lx-text)] truncate">{w.name}</p>
-                  <p className="text-[11px] text-[var(--lx-text-muted)]">
+                  <p className="text-2xs text-[var(--lx-text-muted)]">
                     {t('cluster.workers')} {w.workers.length}/{w.count}
                     {w.roles && w.roles.length > 0 && ` · ${t('cluster.roles')}: ${w.roles.join(', ')}`}
                     {typeof w.keys === 'number' && ` · ${t('cluster.keys', { mine: w.mine ?? 0, keys: w.keys })}`}
@@ -348,7 +348,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
           </button>
         </div>
         {s.preflight.checked_at && (
-          <p className="text-[11px] text-[var(--lx-text-muted)] mb-2">{t('cluster.checked_at', { time: new Date(s.preflight.checked_at).toLocaleTimeString() })}</p>
+          <p className="text-2xs text-[var(--lx-text-muted)] mb-2">{t('cluster.checked_at', { time: new Date(s.preflight.checked_at).toLocaleTimeString() })}</p>
         )}
         <ul className="flex flex-col divide-y divide-[var(--lx-border-soft)]">
           {s.preflight.checks.map((c) => (
@@ -357,7 +357,7 @@ export default function ClusterSection(_: { config: Record<string, unknown>; env
               <div className="min-w-0">
                 <p className="text-sm text-[var(--lx-text)]"><span className="font-mono text-[var(--lx-text-muted)]">{c.id}</span> — {c.message}</p>
                 {c.hint && c.status !== 'ok' && c.status !== 'skip' && (
-                  <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">{c.hint}</p>
+                  <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">{c.hint}</p>
                 )}
               </div>
             </li>

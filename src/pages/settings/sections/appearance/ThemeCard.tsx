@@ -227,8 +227,8 @@ export default function ThemeCard() {
               className={[
                 'flex-1 text-left px-4 py-3 rounded-lg border transition-colors',
                 active
-                  ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/5'
-                  : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] hover:border-[var(--lx-accent)]/40',
+                  ? 'border-[var(--lx-accent)] bg-lx-accent/5'
+                  : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] hover:border-lx-accent/40',
               ].join(' ')}
             >
               <span className="flex items-center gap-2 text-sm font-medium text-[var(--lx-text)]">
@@ -244,7 +244,7 @@ export default function ThemeCard() {
                 </span>
                 {label}
               </span>
-              <span className="block mt-1 text-[11px] text-[var(--lx-text-muted)] pl-6">
+              <span className="block mt-1 text-2xs text-[var(--lx-text-muted)] pl-6">
                 {hint}
               </span>
             </button>
@@ -270,7 +270,7 @@ export default function ThemeCard() {
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-[var(--lx-warning)]">
+          <p className="text-2xs text-[var(--lx-warning-text)]">
             ⚠️{' '}
             {t('appearance.theme_both_warn', {
               defaultValue: 'Changing this updates the server default for all users.',
@@ -320,7 +320,7 @@ export default function ThemeCard() {
                 {t('appearance.scope_browser', { defaultValue: 'This browser' })}
               </ScopePill>
             </div>
-            <p className="text-[11px] text-[var(--lx-text-muted)]">{effectiveSource}</p>
+            <p className="text-2xs text-[var(--lx-text-muted)]">{effectiveSource}</p>
           </div>
 
           {/* NiceGUI (server) row — drives PUT /api/themes/active (all users) */}
@@ -341,7 +341,7 @@ export default function ThemeCard() {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-[var(--lx-warning)]">
+            <p className="text-2xs text-[var(--lx-warning-text)]">
               ⚠️{' '}
               {t('appearance.nicegui_warn', {
                 defaultValue: 'System default (all users).',
@@ -354,7 +354,7 @@ export default function ThemeCard() {
 
       {/* Inline all-users confirm (shared by Both-select and NiceGUI-select) */}
       {pending && (
-        <div className="mt-4 p-3 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-warning)]/40 text-sm">
+        <div className="mt-4 p-3 rounded-md bg-[var(--lx-elevated)] border border-lx-warning/40 text-sm">
           <p className="text-[var(--lx-text)] mb-2">
             {t('appearance.confirm_all_users', {
               defaultValue: 'Apply "{{id}}" as the server default for all users?',
@@ -444,8 +444,8 @@ function ScopePill({
         disabled
           ? 'border-[var(--lx-border-soft)] text-[var(--lx-text-subtle)] opacity-50 cursor-not-allowed'
           : active
-            ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
-            : 'border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-[var(--lx-accent)]/40',
+            ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
+            : 'border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-lx-accent/40',
       ].join(' ')}
     >
       {children}
@@ -544,7 +544,7 @@ function ManageThemes({
                 />
                 <span className="truncate text-[var(--lx-text)]">{id}</span>
                 {id === activeTheme && (
-                  <span className="text-[10px] uppercase tracking-wide text-[var(--lx-accent)]">
+                  <span className="text-3xs uppercase tracking-wide text-[var(--lx-accent)]">
                     {t('appearance.badge_active')}
                   </span>
                 )}
@@ -564,7 +564,7 @@ function ManageThemes({
       </div>
 
       {deleteConfirm && (
-        <div className="p-3 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-state-down)]/30 text-sm">
+        <div className="p-3 rounded-md bg-[var(--lx-elevated)] border border-lx-state-down/30 text-sm">
           <p className="text-[var(--lx-text)] mb-2">
             {t('appearance.confirm_delete', { name: deleteConfirm })}
           </p>
@@ -588,7 +588,7 @@ function ManageThemes({
       {/* Upload */}
       {!writeDenied && (
         <div>
-          <p className="text-[11px] text-[var(--lx-text-muted)] mb-2">
+          <p className="text-2xs text-[var(--lx-text-muted)] mb-2">
             {t('appearance.upload_short', {
               defaultValue: 'Upload a theme ZIP (tokens.json + components.json).',
             })}

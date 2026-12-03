@@ -14,7 +14,7 @@ export default function DataChartsGroup({ draft, dispatch, mode, baseCssVars }: 
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('editor.charts.intro', {
           defaultValue:
             'The categorical 8-hue palette for charts and qualitative data. Saved as css_variables overrides.',

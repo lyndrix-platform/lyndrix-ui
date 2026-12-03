@@ -8,7 +8,7 @@ export default function LoadingSplash() {
     <div className="fixed inset-0 grid place-items-center bg-[var(--lx-bg)]">
       <div className="flex flex-col items-center gap-5">
         <LyndrixLogo size={40} />
-        <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
+        <div className="lx-spinner" aria-hidden />
       </div>
     </div>
   )

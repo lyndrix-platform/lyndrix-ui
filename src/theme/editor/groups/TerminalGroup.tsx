@@ -19,7 +19,7 @@ export default function TerminalGroup({ draft, dispatch, mode, baseCssVars }: Gr
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('editor.terminal.intro', {
           defaultValue:
             'The raw console palette (log viewers / shells). Saved as css_variables overrides.',

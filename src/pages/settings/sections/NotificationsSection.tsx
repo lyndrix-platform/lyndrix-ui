@@ -85,7 +85,7 @@ function ProviderConfigPanel({ provider }: { provider: NotifProvider }) {
   })
 
   if (fields.length === 0)
-    return <p className="text-[11px] text-[var(--lx-text-muted)]">{t('notif_section.no_config')}</p>
+    return <p className="text-2xs text-[var(--lx-text-muted)]">{t('notif_section.no_config')}</p>
 
   return (
     <div className="flex flex-col gap-3 pt-1">
@@ -116,7 +116,7 @@ function ProviderConfigPanel({ provider }: { provider: NotifProvider }) {
             <EnvHint envVar={f.env_var} envValue={f.sensitive ? '***' : f.current_value} />
           ) : (
             f.env_var && (
-              <p className="text-[10px] text-[var(--lx-text-muted)] font-mono">{f.env_var}</p>
+              <p className="text-3xs text-[var(--lx-text-muted)] font-mono">{f.env_var}</p>
             )
           )}
         </div>
@@ -145,7 +145,7 @@ function ProviderCard({ provider }: { provider: NotifProvider }) {
       >
         <div>
           <span className="text-sm text-[var(--lx-text)]">{provider.display_name}</span>
-          <span className="ml-2 text-[10px] text-[var(--lx-text-muted)] lx-mono">
+          <span className="ml-2 text-3xs text-[var(--lx-text-muted)] lx-mono">
             {provider.provider_id}
           </span>
         </div>
@@ -198,10 +198,10 @@ function EndpointRow({
             {ep.endpoint_name}
           </span>
           {ep.description && (
-            <p className="text-[10px] text-[var(--lx-text-muted)] truncate">{ep.description}</p>
+            <p className="text-3xs text-[var(--lx-text-muted)] truncate">{ep.description}</p>
           )}
         </div>
-        <label className="flex items-center gap-1.5 text-[11px] text-[var(--lx-text-muted)] shrink-0">
+        <label className="flex items-center gap-1.5 text-2xs text-[var(--lx-text-muted)] shrink-0">
           <input
             type="checkbox"
             checked={ep.active}
@@ -216,7 +216,7 @@ function EndpointRow({
 
       {/* Provider fan-out chips */}
       <div className="flex items-center gap-1.5 flex-wrap mt-2">
-        <span className="text-[10px] text-[var(--lx-text-muted)]">
+        <span className="text-3xs text-[var(--lx-text-muted)]">
           {t('notif_section.providers_label')}
         </span>
         {providers.map((p) => {
@@ -226,9 +226,9 @@ function EndpointRow({
               key={p.provider_id}
               disabled={ep.provider_is_env_locked || patch.isPending}
               onClick={() => toggleProvider(p.provider_id)}
-              className={`px-2 py-0.5 text-[11px] rounded border transition-colors disabled:opacity-50 ${
+              className={`px-2 py-0.5 text-2xs rounded border transition-colors disabled:opacity-50 ${
                 on
-                  ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+                  ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
                   : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)] text-[var(--lx-text-muted)]'
               }`}
             >
@@ -241,7 +241,7 @@ function EndpointRow({
 
       {/* Visibility (audience) gate */}
       <div className="flex items-center gap-2 mt-2">
-        <span className="text-[10px] text-[var(--lx-text-muted)] shrink-0">
+        <span className="text-3xs text-[var(--lx-text-muted)] shrink-0">
           {t('notif_section.visibility_label')}
         </span>
         <select
@@ -251,7 +251,7 @@ function EndpointRow({
             const v = e.target.value
             patch.mutate({ required_permission: v === '__none__' ? '' : v })
           }}
-          className={`${inputCls} !w-auto max-w-72 text-[11px] !py-1`}
+          className={`${inputCls} !w-auto max-w-72 text-2xs !py-1`}
         >
           <option value="__none__">{t('notif_section.visibility_all')}</option>
           {permissions.map((p) => (

@@ -1,16 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ExternalLink } from 'lucide-react'
+import { ArrowRight, ExternalLink, Puzzle } from 'lucide-react'
 import { getPluginIcon } from '../../lib/icons'
 import { useAccess, can, pluginVisible } from '../../lib/access'
 import { useGlassConfig } from '../../lib/glassConfig'
 import GlassSurface from '../GlassSurface'
+import { isFaultStatus, pluginStatusLabel } from '../../lib/pluginStatus'
 import type { PluginOut } from '../../lib/types'
 
 const CORE_URL = import.meta.env.VITE_CORE_URL ?? 'http://localhost:8081'
-
-// Statuses the plugin manager uses to flag a module that did not come up cleanly.
-const ERROR_STATUSES = new Set(['error', 'failed', 'degraded', 'blocked'])
 
 interface Props {
   plugins: PluginOut[]
@@ -25,11 +23,11 @@ function hasReactUI(p: PluginOut): boolean {
 function StatusBadge({ plugin }: { plugin: PluginOut }) {
   const { t } = useTranslation('ui')
 
-  if (ERROR_STATUSES.has(plugin.status)) {
+  if (isFaultStatus(plugin.status)) {
     return (
       <span className="lx-badge lx-badge--down" title={plugin.error_message ?? undefined}>
         <span className="lx-dot" />
-        {t('dashboard.status_error', { defaultValue: 'Error' })}
+        {pluginStatusLabel(t, plugin.status)}
       </span>
     )
   }
@@ -71,14 +69,14 @@ function PluginTile({
         className="w-11 h-11 flex items-center justify-center rounded-lg shrink-0 text-[var(--lx-accent)]"
         style={{ background: 'color-mix(in srgb, var(--lx-accent) 12%, transparent)' }}
       >
-        <Icon size={22} />
+        <Icon size={22} aria-hidden />
       </div>
 
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-[var(--lx-text)] truncate">{plugin.name}</p>
         <div className="flex items-center gap-2 mt-1">
           <StatusBadge plugin={plugin} />
-          <span className="lx-mono text-[11px] text-[var(--lx-text-muted)]">v{plugin.version}</span>
+          <span className="lx-mono text-2xs text-[var(--lx-text-muted)]">v{plugin.version}</span>
         </div>
       </div>
 
@@ -86,12 +84,14 @@ function PluginTile({
         (isExternal ? (
           <ExternalLink
             size={16}
+            aria-hidden
             className="shrink-0 text-[var(--lx-text-muted)] transition-colors group-hover/tile:text-[var(--lx-accent)]"
           />
         ) : (
           <ArrowRight
             size={16}
-            className="shrink-0 text-[var(--lx-text-muted)] transition-all group-hover/tile:text-[var(--lx-accent)] group-hover/tile:translate-x-0.5"
+            aria-hidden
+            className="shrink-0 text-[var(--lx-text-muted)] transition-[color,transform] group-hover/tile:text-[var(--lx-accent)] group-hover/tile:translate-x-0.5"
           />
         ))}
     </div>
@@ -100,17 +100,17 @@ function PluginTile({
   const inner = useGlass ? (
     <GlassSurface
       hover={interactive}
-      radius={16}
-      className={`h-full ${dimmed ? 'opacity-45 cursor-not-allowed' : ''}`}
+      radius="var(--lx-radius-2xl)"
+      className={`h-full ${dimmed ? 'opacity-60' : ''}`}
     >
       {body}
     </GlassSurface>
   ) : (
     <div
       className={[
-        'lx-card h-full',
+        'lx-card h-full !rounded-2xl',
         interactive ? 'lx-card-hover cursor-pointer' : '',
-        dimmed ? 'opacity-45 cursor-not-allowed' : '',
+        dimmed ? 'opacity-60' : '',
       ].join(' ')}
     >
       {body}
@@ -121,14 +121,14 @@ function PluginTile({
 
   if (isExternal) {
     return (
-      <a href={href} target="_blank" rel="noreferrer" className="h-full">
+      <a href={href} target="_blank" rel="noreferrer" className="h-full rounded-2xl">
         {inner}
       </a>
     )
   }
 
   return (
-    <Link to={href} className="h-full">
+    <Link to={href} className="h-full rounded-2xl">
       {inner}
     </Link>
   )
@@ -143,6 +143,27 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
+/** Nothing to launch. Only someone who can install plugins is sent to the
+ *  marketplace; for everyone else "no plugins installed" would be untrue. */
+function NoPlugins({ canManage }: { canManage: boolean }) {
+  const { t } = useTranslation('ui')
+  return (
+    <div className="lx-card lx-empty">
+      <Puzzle size={28} aria-hidden />
+      <p className="text-sm">
+        {canManage
+          ? t('dashboard.no_plugins')
+          : t('dashboard.no_apps_granted', { defaultValue: 'Für dieses Konto sind noch keine Apps freigegeben.' })}
+      </p>
+      {canManage && (
+        <Link to="/plugins" className="lx-btn lx-btn--secondary lx-btn--sm mt-1">
+          {t('dashboard.go_to_marketplace')}
+        </Link>
+      )}
+    </div>
+  )
+}
+
 export default function PluginLaunchpad({ plugins }: Props) {
   const { t } = useTranslation('ui')
 
@@ -150,6 +171,7 @@ export default function PluginLaunchpad({ plugins }: Props) {
   // Core and Services sections are gated behind the admin-sections feature.
   const { data: access } = useAccess()
   const showAdminSections = can(access, 'feature:dashboard.admin_sections')
+  const canManage = can(access, 'feature:plugins.manage')
 
   const core = showAdminSections ? plugins.filter((p) => p.type === 'CORE') : []
   const pluginItems = plugins.filter(
@@ -173,13 +195,7 @@ export default function PluginLaunchpad({ plugins }: Props) {
 
   if (pluginItems.length === 0 && core.length === 0) {
     return (
-      <div className="lx-card lx-empty">
-        <span className="material-icons">extension</span>
-        <p className="text-sm">{t('dashboard.no_plugins')}</p>
-        <Link to="/plugins" className="lx-btn lx-btn--secondary lx-btn--sm mt-1">
-          {t('dashboard.go_to_marketplace')}
-        </Link>
-      </div>
+      <NoPlugins canManage={canManage} />
     )
   }
 
@@ -235,13 +251,7 @@ export default function PluginLaunchpad({ plugins }: Props) {
 
       {/* No plugins installed (but core present) */}
       {pluginItems.length === 0 && (
-        <div className="lx-card lx-empty">
-          <span className="material-icons">extension</span>
-          <p className="text-sm">{t('dashboard.no_plugins')}</p>
-          <Link to="/plugins" className="lx-btn lx-btn--secondary lx-btn--sm mt-1">
-            {t('dashboard.go_to_marketplace')}
-          </Link>
-        </div>
+        <NoPlugins canManage={canManage} />
       )}
     </div>
   )

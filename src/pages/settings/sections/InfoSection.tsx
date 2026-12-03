@@ -34,8 +34,8 @@ function StatusBadge({ ok, label }: { ok: boolean | null; label: string }) {
     <span
       className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
         ok
-          ? 'bg-[var(--lx-state-up)]/10 text-[var(--lx-state-up)]'
-          : 'bg-[var(--lx-state-down)]/10 text-[var(--lx-state-down)]'
+          ? 'bg-lx-state-up/10 text-[var(--lx-state-up)]'
+          : 'bg-lx-state-down/10 text-[var(--lx-state-down)]'
       }`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${ok ? 'bg-[var(--lx-state-up)]' : 'bg-[var(--lx-state-down)]'}`} />

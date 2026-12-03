@@ -194,4 +194,10 @@ export function useSupportedLanguages(): { default: string; supported: string[] 
   }
 }
 
+// Keep <html lang> in step with the UI language (index.html ships "de"): screen
+// readers pick their voice from it, and the browser its hyphenation and quotes.
+i18n.on('languageChanged', (lng) => {
+  if (typeof document !== 'undefined' && lng) document.documentElement.lang = lng
+})
+
 export default i18n

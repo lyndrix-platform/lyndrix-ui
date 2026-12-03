@@ -98,7 +98,7 @@ export default function GroupsTab() {
               }`}
             >
               <p className="text-sm">{g.name}</p>
-              <p className="text-[10px] text-[var(--lx-text-muted)]">
+              <p className="text-3xs text-[var(--lx-text-muted)]">
                 {t('users_page.role_count', { count: g.roles.length })} ·{' '}
                 {t('users_page.perm_count', { count: g.permissions.length })}
               </p>
@@ -228,7 +228,7 @@ function GroupEditor({ group, onDeleted }: { group: GroupOut; onDeleted: () => v
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-[var(--lx-text)]">{group.name}</h3>
           {group.description && <p className="text-xs text-[var(--lx-text-muted)] mt-0.5">{group.description}</p>}
-          <p className="text-[11px] text-[var(--lx-text-muted)] mt-1">
+          <p className="text-2xs text-[var(--lx-text-muted)] mt-1">
             {t('users_page.member_count', { count: memberCount })} ·{' '}
             {t('users_page.role_count', { count: group.roles.length })} ·{' '}
             {t('users_page.perm_count', { count: group.permissions.length })}
@@ -250,7 +250,7 @@ function GroupEditor({ group, onDeleted }: { group: GroupOut; onDeleted: () => v
       {/* Roles — persisted immediately */}
       <section>
         <h4 className="lx-section-title">{t('users_page.group_roles_label')}</h4>
-        <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.group_roles_hint')}</p>
+        <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.group_roles_hint')}</p>
         {(roles ?? []).length === 0 ? (
           <p className="text-xs text-[var(--lx-text-muted)]">{t('users_page.no_roles')}</p>
         ) : rolesByPlugin.length === 0 ? (
@@ -289,7 +289,7 @@ function GroupEditor({ group, onDeleted }: { group: GroupOut; onDeleted: () => v
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h4 className="lx-section-title">{t('users_page.group_direct_perms')}</h4>
-            <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">{t('users_page.group_direct_perms_hint')}</p>
+            <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">{t('users_page.group_direct_perms_hint')}</p>
           </div>
           <label className="flex items-center gap-2 text-xs text-[var(--lx-text-muted)] shrink-0 mt-0.5">
             <input
@@ -327,7 +327,7 @@ function GroupEditor({ group, onDeleted }: { group: GroupOut; onDeleted: () => v
               >
                 {t('users_page.discard_changes')}
               </button>
-              <span className="text-[10px] text-[var(--lx-state-paused)]">{t('users_page.unsaved_changes')}</span>
+              <span className="text-3xs text-[var(--lx-state-paused)]">{t('users_page.unsaved_changes')}</span>
             </>
           )}
         </div>
@@ -375,7 +375,7 @@ function GroupMembersSection({ group, users }: { group: GroupOut; users: UserOut
   return (
     <section className="pt-4 border-t border-[var(--lx-border-soft)]">
       <h4 className="lx-section-title">{t('users_page.members')}</h4>
-      <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.members_hint')}</p>
+      <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.members_hint')}</p>
       <SearchInput value={search} onChange={setSearch} placeholder={t('users_page.search_member')} className="mb-2" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         {filtered.map((u) => {
@@ -397,7 +397,7 @@ function GroupMembersSection({ group, users }: { group: GroupOut; users: UserOut
               <Avatar name={u.username} size="sm" />
               <div className="min-w-0">
                 <p className="text-xs text-[var(--lx-text)] truncate">{u.full_name || u.username}</p>
-                <p className="text-[10px] text-[var(--lx-text-muted)] truncate">@{u.username}</p>
+                <p className="text-3xs text-[var(--lx-text-muted)] truncate">@{u.username}</p>
               </div>
             </label>
           )

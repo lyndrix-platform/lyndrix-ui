@@ -42,10 +42,10 @@ function OperationRow({ op }: { op: PluginOperationOut }) {
           {t(`operations.action_${op.action}`, { defaultValue: op.action })} {label}
           {op.version ? ` → ${op.version}` : ''}
         </span>
-        <span className="ml-auto text-[11px] tabular-nums text-[var(--lx-text-muted)] shrink-0">
+        <span className="ml-auto text-2xs tabular-nums text-[var(--lx-text-muted)] shrink-0">
           {t('operations.instances', { done: op.done, total: op.total })}
         </span>
-        <span className="text-[11px] shrink-0" style={{ color: statusTone(op.status) }}>
+        <span className="text-2xs shrink-0" style={{ color: statusTone(op.status) }}>
           {t(`operations.status_${op.status}`, { defaultValue: op.status })}
         </span>
         {open ? <ChevronUp size={14} className="opacity-60" /> : <ChevronDown size={14} className="opacity-60" />}
@@ -59,7 +59,7 @@ function OperationRow({ op }: { op: PluginOperationOut }) {
       {open && (
         <ul className="mt-2 flex flex-col gap-1">
           {op.instances.map((i) => (
-            <li key={i.instance_id} className="flex items-center gap-2 text-[11px]">
+            <li key={i.instance_id} className="flex items-center gap-2 text-2xs">
               <StatusIcon status={i.status === 'pending' ? 'running' : i.status === 'reverted' || i.status === 'skipped' ? 'partial' : i.status} />
               <span className="font-mono text-[var(--lx-text)] truncate">{i.instance_id}</span>
               <span className="text-[var(--lx-text-muted)]">
@@ -73,7 +73,7 @@ function OperationRow({ op }: { op: PluginOperationOut }) {
             </li>
           ))}
           {op.requested_by && (
-            <li className="text-[10px] text-[var(--lx-text-muted)] mt-0.5">
+            <li className="text-3xs text-[var(--lx-text-muted)] mt-0.5">
               {t('operations.requested_by', { user: op.requested_by })}
             </li>
           )}
@@ -100,7 +100,7 @@ export default function PluginOperationsBar() {
           <button
             type="button"
             onClick={() => setShowRecent((v) => !v)}
-            className="text-[11px] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
+            className="text-2xs text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
           >
             {showRecent ? t('operations.hide_recent') : t('operations.show_recent', { count: recent.length })}
           </button>

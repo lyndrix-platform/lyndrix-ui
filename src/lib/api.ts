@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import type { PluginSettingField } from './types'
 
 const BASE_URL = ''
@@ -20,6 +21,17 @@ interface FetchOptions extends RequestInit {
 
 /** Error carrying the HTTP status so callers can distinguish a server-side
  * rejection (e.g. 503 "cannot self-restart") from a network drop/timeout. */
+/** The request never produced a response: the core is unreachable, or the
+ *  request timed out. Lets callers tell "server said no" from "no server". */
+export class NetworkError extends Error {
+  timeout: boolean
+  constructor(message: string, timeout: boolean) {
+    super(message)
+    this.name = 'NetworkError'
+    this.timeout = timeout
+  }
+}
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -81,18 +93,17 @@ export async function apiFetch<T = unknown>(path: string, options: FetchOptions 
     const ms = Math.round(now() - t0)
     const aborted = (err as Error)?.name === 'AbortError'
     if (debugOn()) {
-      // eslint-disable-next-line no-console
       console.warn(`[api] ${method} ${path} → ${aborted ? `TIMEOUT ${REQUEST_TIMEOUT_MS}ms` : 'NETWORK ERR'} (${ms}ms)`, err)
     }
-    throw new Error(
-      aborted ? `Zeitüberschreitung nach ${REQUEST_TIMEOUT_MS / 1000}s: ${method} ${path}` : `Netzwerkfehler: ${method} ${path}`,
-    )
+    const reason = aborted
+      ? i18n.t('errors.timeout', { ns: 'ui', seconds: REQUEST_TIMEOUT_MS / 1000, defaultValue: 'Zeitüberschreitung nach {{seconds}} s' })
+      : i18n.t('errors.network', { ns: 'ui', defaultValue: 'Netzwerkfehler' })
+    throw new NetworkError(`${reason}: ${method} ${path}`, aborted)
   } finally {
     clearTimeout(timer)
   }
 
   if (debugOn()) {
-    // eslint-disable-next-line no-console
     console.debug(`[api] ${method} ${path} → ${res.status} (${Math.round(now() - t0)}ms)`)
   }
 

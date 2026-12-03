@@ -56,7 +56,7 @@ export default function ColorsGroup({ draft, dispatch, mode, baseCssVars }: Grou
   const css = cssVarTools(draft, dispatch, mode, baseCssVars)
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('editor.colors.mode_hint', {
           defaultValue: 'Editing the {{mode}} palette. Switch mode in the header to edit the other.',
           mode: t(`appearance.${mode}`, { defaultValue: mode }),
@@ -98,7 +98,7 @@ export default function ColorsGroup({ draft, dispatch, mode, baseCssVars }: Grou
             onReset={() => css.reset(v.name)}
           />
         ))}
-        <p className="text-[10px] text-[var(--lx-text-muted)] leading-tight">
+        <p className="text-3xs text-[var(--lx-text-muted)] leading-tight">
           {t('editor.colors.semantic_note', {
             defaultValue: 'Saved as raw css_variables overrides (no colour token drives these).',
           })}

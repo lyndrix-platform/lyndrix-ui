@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PanelsTopLeft, Pin } from 'lucide-react'
 import { getPlugins } from '../../lib/api'
 import { useAccess } from '../../lib/access'
 import { getPluginIcon } from '../../lib/icons'
+import { POPOVER_ITEM, POPOVER_PANEL, POPOVER_WRAP, usePopover } from '../../lib/overlay'
 import { anyPanelsDeclared, availablePanels, togglePanel, usePanelStates } from '../../lib/panels'
 
 /**
@@ -14,38 +15,26 @@ import { anyPanelsDeclared, availablePanels, togglePanel, usePanelStates } from 
  */
 export default function PanelLauncher() {
   const { t } = useTranslation('ui')
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const { open, close, containerRef, triggerProps } = usePopover()
   const { data: plugins } = useQuery({ queryKey: ['plugins'], queryFn: getPlugins })
   const { data: access } = useAccess()
   const states = usePanelStates()
   const entries = useMemo(() => availablePanels(plugins, access), [plugins, access])
-
-  // Close on click outside.
-  useEffect(() => {
-    if (!open) return
-    function onDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
 
   if (!anyPanelsDeclared(plugins)) return null
 
   const openCount = entries.filter((e) => states[e.key]?.open).length
 
   return (
-    <div className="relative" ref={ref}>
+    <div className={POPOVER_WRAP} ref={containerRef}>
       <button
         type="button"
         className="lx-icon-btn relative"
         title={t('panels.launcher')}
         aria-label={t('panels.launcher')}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        {...triggerProps}
       >
-        <PanelsTopLeft size={18} />
+        <PanelsTopLeft size={18} aria-hidden />
         {openCount > 0 && (
           <span
             className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full"
@@ -56,10 +45,10 @@ export default function PanelLauncher() {
       </button>
 
       {open && (
-        <div className="lx-popover absolute right-0 mt-2 w-72 z-50 overflow-hidden">
+        <div className={`${POPOVER_PANEL} w-72`}>
           <div className="px-3 py-2 border-b border-[var(--lx-border-soft)]">
             <p className="text-sm font-semibold text-[var(--lx-text)]">{t('panels.launcher')}</p>
-            <p className="text-[11px] text-[var(--lx-text-muted)]">{t('panels.launcher_hint')}</p>
+            <p className="text-2xs text-[var(--lx-text-muted)]">{t('panels.launcher_hint')}</p>
           </div>
 
           <div className="max-h-96 overflow-y-auto py-1">
@@ -78,10 +67,11 @@ export default function PanelLauncher() {
                     type="button"
                     onClick={() => {
                       togglePanel(e)
-                      setOpen(false)
+                      close()
                     }}
                     title={isOpen ? t('panels.close') : t('panels.open')}
-                    className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm hover:bg-[var(--lx-elevated)]/50 transition-colors"
+                    aria-pressed={isOpen}
+                    className={`${POPOVER_ITEM} !items-start`}
                   >
                     <Icon
                       size={15}
@@ -90,7 +80,7 @@ export default function PanelLauncher() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[var(--lx-text)] truncate">{e.panel.label}</span>
-                      <span className="block text-[11px] text-[var(--lx-text-muted)] truncate">
+                      <span className="block text-2xs text-[var(--lx-text-muted)] truncate">
                         {e.panel.description || e.plugin.name}
                       </span>
                     </span>

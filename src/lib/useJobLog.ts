@@ -74,10 +74,11 @@ export function useJobLog(
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load log')
       } finally {
-        if (cancelled) return
-        loadedOnce = true
-        setIsLoading(false)
-        if (live) timer = setTimeout(tick, POLL_MS)
+        if (!cancelled) {
+          loadedOnce = true
+          setIsLoading(false)
+          if (live) timer = setTimeout(tick, POLL_MS)
+        }
       }
     }
 

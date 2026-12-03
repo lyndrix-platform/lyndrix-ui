@@ -1,6 +1,13 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react'
+import i18n from 'i18next'
 
 interface State { error: Error | null; resetKey: number }
+interface Props {
+  children: ReactNode
+  /** Changes when the user navigates. A crashed view must not follow them to
+   *  the next page: the boundary resets whenever this value changes. */
+  resetOn?: string
+}
 
 /**
  * General page-level error boundary. A render error in any single page (e.g. a
@@ -13,7 +20,7 @@ interface State { error: Error | null; resetKey: number }
  * any deterministic error; remounting re-runs effects/queries so a transient
  * failure can actually recover.
  */
-export default class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+export default class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, resetKey: 0 }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
@@ -24,6 +31,12 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
     console.error('[ErrorBoundary] render error', error, info)
   }
 
+  componentDidUpdate(prev: Props) {
+    if (this.state.error && prev.resetOn !== this.props.resetOn) {
+      this.setState((s) => ({ error: null, resetKey: s.resetKey + 1 }))
+    }
+  }
+
   private retry = () => {
     this.setState((s) => ({ error: null, resetKey: s.resetKey + 1 }))
   }
@@ -31,11 +44,13 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
   render() {
     if (this.state.error) {
       return (
-        <div className="max-w-lg mx-auto px-6 py-16 text-center">
-          <p className="text-sm font-medium text-[var(--lx-text)] mb-1">Diese Ansicht ist abgestürzt</p>
+        <div role="alert" className="max-w-lg mx-auto px-6 py-16 text-center">
+          <p className="text-sm font-semibold text-[var(--lx-text)] mb-1">
+            {i18n.t('errors.view_crashed', { ns: 'ui', defaultValue: 'Diese Ansicht ist abgestürzt' })}
+          </p>
           <p className="text-xs text-[var(--lx-text-muted)] mb-4 break-words">{this.state.error.message}</p>
-          <button onClick={this.retry} className="lx-btn lx-btn--secondary lx-btn--sm">
-            Erneut versuchen
+          <button type="button" onClick={this.retry} className="lx-btn lx-btn--secondary lx-btn--sm">
+            {i18n.t('plugin_runtime.retry', { ns: 'ui', defaultValue: 'Erneut versuchen' })}
           </button>
         </div>
       )

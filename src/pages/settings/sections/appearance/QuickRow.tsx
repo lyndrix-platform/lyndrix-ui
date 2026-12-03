@@ -20,7 +20,7 @@ const LANG_ENDONYMS: Record<string, string> = { de: 'Deutsch', en: 'English' }
 /** Small label shown above each quick control (lighter than SectionTitle). */
 function QuickLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
+    <span className="text-3xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
       {children}
     </span>
   )
@@ -42,8 +42,8 @@ function Pill({
       className={[
         'flex items-center justify-center gap-2 flex-1 px-3 py-2 rounded-lg border text-sm font-medium transition-colors',
         active
-          ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
-          : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-[var(--lx-accent)]/40',
+          ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
+          : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-lx-accent/40',
       ].join(' ')}
     >
       {children}
@@ -137,14 +137,14 @@ export default function QuickRow() {
               onChange={(e) => changeScale(Number(e.target.value))}
             />
             <button
-              className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] disabled:opacity-40"
+              className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] disabled:opacity-40"
               onClick={() => changeScale(UI_SCALE_DEFAULT)}
               disabled={scale === UI_SCALE_DEFAULT}
             >
               {t('appearance.reset_color', { defaultValue: 'Reset' })}
             </button>
           </div>
-          <p className="text-[10px] text-[var(--lx-text-muted)]">
+          <p className="text-3xs text-[var(--lx-text-muted)]">
             {t('appearance.ui_scale_caption', { defaultValue: 'This browser only.' })}
           </p>
         </div>

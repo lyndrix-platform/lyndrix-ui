@@ -39,7 +39,7 @@ export default function DepthGroup({ draft, dispatch }: GroupProps) {
             </div>
           )
         })}
-        <p className="text-[10px] text-[var(--lx-text-muted)]">
+        <p className="text-3xs text-[var(--lx-text-muted)]">
           {t('editor.depth.glow_note', {
             defaultValue: 'glow also drives the legacy --lx-glow alias.',
           })}

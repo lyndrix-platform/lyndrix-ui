@@ -98,6 +98,26 @@
   --lx-z-modal: 1100;
   --lx-z-toast: 1200;
   --lx-scrim: rgb(0 0 0 / 0.55);
+  /* Shell chrome layers. They sit below the overlay scale above, so a plugin
+     dropdown/modal always clears the shell, and are ordered among themselves:
+     rail < floating panels < header < mobile drawer. */
+  --lx-z-nav: 30;
+  --lx-z-panel: 35;
+  --lx-z-header: 40;
+  --lx-z-drawer: 45;
+  /* Keyboard focus ring colour (outline on links/buttons, ring on lx controls). */
+  --lx-focus-ring: var(--lx-accent);
+  /* Smallest comfortable hit area on touch screens (applied under
+     `pointer: coarse` only — mouse layouts keep their density). */
+  --lx-touch-target: 2.75rem;
+  /* Warning colour for *text*. The warning hue itself is a fill colour (amber on
+     white is ~2:1); mixed with the text colour it stays amber but reads in both
+     modes. Follows whatever --lx-warning / --lx-text a theme sets. */
+  --lx-warning-text: color-mix(in srgb, var(--lx-warning) 55%, var(--lx-text));
+  /* Veil between the themed backdrop image and the page content, so text that
+     sits directly on the page (titles, tabs, labels) stays readable over a busy
+     image. `transparent` turns it off. */
+  --lx-content-veil: color-mix(in srgb, var(--lx-bg) 72%, transparent);
   /* Micro-typography (scaled by --lx-text-scale like the Tailwind fontSize scale) */
   --lx-text-2xs: calc(0.6875rem * var(--lx-text-scale));
   --lx-text-3xs: calc(0.625rem * var(--lx-text-scale));
@@ -178,12 +198,44 @@ body::before {
   background-repeat: no-repeat;
 }
 
+/* ── Keyboard focus ───────────────────────────────────────────────────────────
+   One visible ring for every focusable element that does not bring its own.
+   `:where()` keeps this at zero specificity, so any component (shell or plugin)
+   that styles its own focus state still wins. */
+:where(a, button, summary, [role='button'], [role='tab'], [role='switch'], [tabindex]):focus-visible {
+  outline: 2px solid var(--lx-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────────
+   Movement and long transitions go; state changes still happen, instantly.
+   Spinners keep turning (they are the only "still working" signal), slower. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lx-spinner,
+  .animate-spin {
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .lx-card-hover:hover,
+  .lx-btn:active {
+    transform: none;
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
    Lyndrix shared design system — PLAIN CSS (token-driven).
    Lives in the shared document so BOTH the shell and the IIFE plugin bundles
    (which ship no Tailwind of their own) can use these class names directly.
    Spacing scale: tight 8px · normal 16px · section 32px.
-   Radius: sm 6 · md 12 · lg 20.
+   Radius: the --lx-radius-* scale (sm for controls, md for cards, lg for overlays).
    ────────────────────────────────────────────────────────────────────────── */
 
 /* ── Surfaces (liquid glass) ──
@@ -230,14 +282,23 @@ body::before {
    the host syncs from the user's glass config. The frosting + SVG displacement
    live on a `::before` warp layer behind the card content (you can't put
    `filter: url()` on the card itself or it would distort the text too). */
-html.lx-glass-all .lx-card {
+/* The positioning the warp layer needs carries no specificity (:where), so a
+   card or a card child that is itself sticky, fixed or absolute keeps its own
+   position — previously this rule out-ranked every utility class. */
+:where(html.lx-glass-all .lx-card) {
   position: relative;
+}
+html.lx-glass-all .lx-card {
   overflow: hidden;
+}
+/* `.lx-card-accent` already uses ::before for its stripe. Those cards keep the
+   plain CSS glass instead of having the stripe turned into the warp layer. */
+html.lx-glass-all .lx-card:not(.lx-card-accent) {
   /* Move the frost off the card onto the warp layer to avoid double-blur. */
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html.lx-glass-all .lx-card::before {
+html.lx-glass-all .lx-card:not(.lx-card-accent)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -248,7 +309,7 @@ html.lx-glass-all .lx-card::before {
   filter: url(#lx-glass-filter);
 }
 /* Lift the card's real content above the warp pseudo-element. */
-html.lx-glass-all .lx-card > * {
+:where(html.lx-glass-all .lx-card) > * {
   position: relative;
 }
 
@@ -361,7 +422,9 @@ html.lx-glass-all .lx-card > * {
 }
 .lx-btn--primary {
   background: linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2));
-  color: var(--lx-bg);
+  /* The token for text on the accent. --lx-bg happened to match it in dark
+     themes but is white in light ones, which put white on cyan (~3.5:1). */
+  color: var(--lx-on-accent-text);
   font-weight: 600;
 }
 .lx-btn--primary:not(:disabled):hover {
@@ -410,6 +473,11 @@ html.lx-glass-all .lx-card > * {
 }
 .lx-icon-btn:not(:disabled):hover {
   background: var(--lx-elevated);
+  color: var(--lx-text);
+}
+.lx-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lx-focus-ring) 45%, transparent);
   color: var(--lx-text);
 }
 .lx-icon-btn:disabled {
@@ -490,14 +558,22 @@ html.lx-glass-all .lx-card > * {
 .lx-tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--lx-border-soft);
+  /* The rule is an inset shadow rather than a border so the row can scroll
+     sideways on narrow screens without clipping the active underline. */
+  box-shadow: inset 0 -1px 0 var(--lx-border-soft);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.lx-tabs::-webkit-scrollbar {
+  display: none;
 }
 .lx-tab {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--lx-space-unit) * 1.75);
   padding: calc(var(--lx-space-unit) * 2.25) calc(var(--lx-space-unit) * 4);
-  margin-bottom: -1px;
+  flex-shrink: 0;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--lx-text-muted);
@@ -509,6 +585,11 @@ html.lx-glass-all .lx-card > * {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 .lx-tab:hover {
+  color: var(--lx-text);
+}
+.lx-tab:focus-visible {
+  outline: 2px solid var(--lx-focus-ring);
+  outline-offset: -2px;
   color: var(--lx-text);
 }
 .lx-tab--active {
@@ -690,6 +771,35 @@ html.lx-glass-all .lx-card > * {
   border: 1px solid var(--lx-border-soft);
   border-radius: var(--lx-radius-lg);
   box-shadow: var(--lx-shadow-lg);
+}
+/* Shell dialog (components/Dialog.tsx): the modal classes above plus the parts
+   every dialog needs — it stays inside the viewport and scrolls its body, keeps
+   clear of the system bars in the native app, and uses the near-opaque popover
+   surface so the page underneath does not read through the form. */
+.lx-dialog-overlay {
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+.lx-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--lx-popover-glass);
+  box-shadow: var(--lx-popover-shadow);
+  outline: none;
+}
+.lx-dialog--fill {
+  height: 75vh;
+  height: min(75dvh, 100%);
+}
+
+/* Toast stack (components/ToastStack.tsx): bottom-right on desktop, a full-width
+   strip above the system bar on phones. */
+.lx-toast-stack {
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100vw - 2rem));
 }
 
 /* Status rail — thin state-keyed accent bar */
@@ -898,6 +1008,27 @@ html.lx-glass-all .lx-card > * {
 }
 :root[data-theme="light"] ::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.18);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Touch targets — on touch screens the shared controls grow to a comfortable
+   hit area. Mouse and trackpad layouts are untouched. `--sm` buttons are the
+   dense secondary size and stop a step short.
+   ────────────────────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  .lx-btn,
+  .lx-tab,
+  .lx-input,
+  .lx-select {
+    min-height: var(--lx-touch-target);
+  }
+  .lx-btn--sm {
+    min-height: calc(var(--lx-touch-target) - 0.5rem);
+  }
+  .lx-icon-btn {
+    min-width: var(--lx-touch-target);
+    min-height: var(--lx-touch-target);
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

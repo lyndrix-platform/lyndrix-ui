@@ -73,7 +73,7 @@ export default function DensityGroup({ draft, dispatch }: GroupProps) {
           onChange={(v) => setScale(setUiScale(v))}
           onReset={() => setScale(setUiScale(UI_SCALE_DEFAULT))}
         />
-        <p className="text-[11px] text-[var(--lx-text-muted)] mt-1">
+        <p className="text-2xs text-[var(--lx-text-muted)] mt-1">
           {t('editor.density.combined', {
             defaultValue: 'Combined effective text size: ~{{n}}% (theme scale × browser scale).',
             n: combined,

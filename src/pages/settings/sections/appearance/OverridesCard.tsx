@@ -39,7 +39,7 @@ function FacetChip({
       {label}
       <button
         onClick={onReset}
-        className="grid place-items-center w-4 h-4 rounded-full text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-[var(--lx-state-down)]/10"
+        className="grid place-items-center w-4 h-4 rounded-full text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-lx-state-down/10"
         title="Reset"
       >
         <X size={11} />

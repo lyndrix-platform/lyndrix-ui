@@ -159,7 +159,7 @@ export default function UserPermissionsTab({ username }: { username: string }) {
       {/* Roles */}
       <section>
         <h3 className="lx-section-title">{t('users_page.roles_title')}</h3>
-        <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.roles_first_hint')}</p>
+        <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5 mb-3">{t('users_page.roles_first_hint')}</p>
         {(roles ?? []).length === 0 ? (
           <p className="text-xs text-[var(--lx-text-muted)]">{t('users_page.no_roles')}</p>
         ) : rolesByPlugin.length === 0 ? (
@@ -198,7 +198,7 @@ export default function UserPermissionsTab({ username }: { username: string }) {
         <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h3 className="lx-section-title">{t('users_page.additional_perms')}</h3>
-            <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">{t('users_page.additional_perms_hint')}</p>
+            <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">{t('users_page.additional_perms_hint')}</p>
           </div>
           <label className="flex items-center gap-2 text-xs text-[var(--lx-text-muted)] shrink-0 mt-0.5">
             <input

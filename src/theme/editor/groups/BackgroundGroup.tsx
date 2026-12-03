@@ -17,7 +17,7 @@ export default function BackgroundGroup({
   const { t } = useTranslation('ui')
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('editor.bg.intro', {
           defaultValue:
             'Backdrop image filenames baked into the theme pack. Your personal background lives in Appearance → Background.',

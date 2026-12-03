@@ -14,6 +14,7 @@ import {
   LoaderCircle,
   Network,
   Puzzle,
+  RotateCw,
   Server,
   ShieldCheck,
   TriangleAlert,
@@ -88,7 +89,7 @@ function ServiceRow({ svc, unknown }: { svc: BootServiceOut; unknown: boolean })
             {t(`boot.service.${svc.id}`, { defaultValue: svc.id })}
           </span>
           {!unknown && svc.progress && svc.progress.total > 0 && (
-            <span className="text-[11px] font-mono text-[var(--lx-text-muted)]">
+            <span className="text-2xs font-mono text-[var(--lx-text-muted)]">
               {svc.progress.done}/{svc.progress.total}
             </span>
           )}
@@ -96,7 +97,7 @@ function ServiceRow({ svc, unknown }: { svc: BootServiceOut; unknown: boolean })
         {detail && <p className="text-xs text-[var(--lx-text-muted)] truncate">{detail}</p>}
       </div>
       <span
-        className="flex items-center gap-1.5 text-[11px] font-semibold shrink-0"
+        className="flex items-center gap-1.5 text-2xs font-semibold shrink-0"
         style={{ color: meta.tone }}
         title={t(`boot.status.${status}`, { defaultValue: status })}
       >
@@ -153,7 +154,7 @@ export default function BootScreen({
         : null
 
   return (
-    <div className="fixed inset-0 overflow-auto bg-[var(--lx-bg)] text-[var(--lx-text)]" role="status" aria-live="polite">
+    <div className="fixed inset-0 overflow-auto bg-[var(--lx-bg)] text-[var(--lx-text)]">
       <div className="min-h-full grid place-items-center px-4 py-10">
         <div
           className="w-full max-w-md rounded-2xl border p-6 flex flex-col gap-5"
@@ -161,7 +162,9 @@ export default function BootScreen({
         >
           <header className="flex items-center gap-4">
             <LyndrixLogo size={36} />
-            <div className="flex-1 min-w-0">
+            {/* Only the headline is a live region: announcing every row on every
+                poll would talk over the user for the whole boot. */}
+            <div className="flex-1 min-w-0" role={failed ? 'alert' : 'status'}>
               <h1 className="text-base font-semibold leading-tight flex items-center gap-2">
                 {title}
                 {unreachable && (
@@ -172,7 +175,7 @@ export default function BootScreen({
             </div>
             {status && (
               <span
-                className="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 shrink-0"
+                className="text-3xs font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 shrink-0"
                 style={{
                   color: status.mode === 'cluster' ? 'var(--lx-accent-3)' : 'var(--lx-text-muted)',
                   border: '1px solid var(--lx-border-soft)',
@@ -185,7 +188,7 @@ export default function BootScreen({
 
           {status && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-[11px] text-[var(--lx-text-muted)]">
+              <div className="flex items-center justify-between text-2xs text-[var(--lx-text-muted)]">
                 <span>
                   {unreachable
                     ? t('boot.phase.unreachable')
@@ -197,7 +200,15 @@ export default function BootScreen({
                     : `${t('boot.summary', { online, total })} · ${t('boot.elapsed', { seconds: Math.round(status.elapsed_s) })}`}
                 </span>
               </div>
-              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--lx-border-soft)' }}>
+              <div
+                className="h-1.5 rounded-full overflow-hidden"
+                style={{ background: 'var(--lx-border-soft)' }}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={total}
+                aria-valuenow={online}
+                aria-label={t('boot.summary', { online, total })}
+              >
                 <div
                   className="h-full rounded-full transition-[width] duration-500"
                   style={{ width: `${pct}%`, background: failed ? 'var(--lx-state-down)' : 'var(--lx-accent)' }}
@@ -223,10 +234,21 @@ export default function BootScreen({
             </div>
           )}
 
-          {vaultAction && (
-            <Link to={vaultAction.to} className="lx-btn lx-btn--secondary self-start">
-              {vaultAction.label}
-            </Link>
+          {(vaultAction || failed) && (
+            <div className="flex flex-wrap gap-2">
+              {vaultAction && (
+                <Link to={vaultAction.to} className="lx-btn lx-btn--primary">
+                  {vaultAction.label}
+                </Link>
+              )}
+              {/* A failed boot does not recover on its own; give the way out. */}
+              {failed && (
+                <button type="button" onClick={() => window.location.reload()} className="lx-btn lx-btn--secondary">
+                  <RotateCw size={14} aria-hidden />
+                  {t('boot.reload', { defaultValue: 'Neu laden' })}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

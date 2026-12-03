@@ -7,6 +7,7 @@ import { useAccess, can, pluginVisible } from '../../lib/access'
 import { getPluginIcon } from '../../lib/icons'
 import { groupNavEntries, navEntryPath, useNavEntries } from '../../lib/nav'
 import { useAppTitle } from '../../lib/useAppTitle'
+import { isFaultStatus, isPluginUp } from '../../lib/pluginStatus'
 import LyndrixLogo from '../LyndrixLogo'
 import type { NavEntryOut, PluginOut } from '../../lib/types'
 
@@ -26,20 +27,19 @@ function SectionLabel({
   children: React.ReactNode
   collapsed?: boolean
 }) {
-  if (collapsed) return null
-  return (
-    <p className="px-3 mb-1.5 text-[10px] uppercase tracking-widest text-[var(--lx-text-muted)] font-semibold select-none">
-      {children}
-    </p>
-  )
+  // Collapsed, the group still needs a boundary — a rule stands in for the label.
+  if (collapsed) return <div className="mx-2 mb-2 border-t border-[var(--lx-border-soft)]" role="separator" />
+  return <p className="lx-eyebrow px-3 mb-1.5 select-none">{children}</p>
 }
 
 const activeItemCls =
-  'rounded-lg bg-[var(--lx-accent)]/10 text-[var(--lx-accent)] font-medium'
+  'rounded-lg bg-lx-accent/10 text-[var(--lx-accent)] font-medium'
 const inactiveItemCls =
   'rounded-lg text-[var(--lx-text-muted)] hover:bg-[var(--lx-elevated)] hover:text-[var(--lx-text)]'
 const baseItemCls =
-  'flex items-center gap-3 px-3 py-2 text-sm transition-colors'
+  'flex items-center gap-3 px-3 py-2 coarse:min-h-11 text-sm transition-colors'
+// Not available: dimmed, but still legible (a 40% item is unreadable on glass).
+const unavailableItemCls = 'rounded-lg text-[var(--lx-text-muted)] opacity-60 cursor-not-allowed'
 
 function NavItem({
   to,
@@ -57,13 +57,39 @@ function NavItem({
       to={to}
       end={to === '/'}
       title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
       className={({ isActive }) =>
         [baseItemCls, collapsed ? 'justify-center' : '', isActive ? activeItemCls : inactiveItemCls].join(' ')
       }
     >
-      <Icon size={16} />
-      {!collapsed && <span>{label}</span>}
+      <Icon size={16} className="shrink-0" aria-hidden />
+      {!collapsed && <span className="truncate">{label}</span>}
     </NavLink>
+  )
+}
+
+/** A plugin that is installed but cannot be opened; says why instead of only dimming. */
+function UnavailableItem({
+  icon: Icon,
+  name,
+  reason,
+  collapsed,
+}: {
+  icon: React.ElementType
+  name: string
+  reason: string
+  collapsed?: boolean
+}) {
+  return (
+    <div
+      className={[baseItemCls, unavailableItemCls, collapsed ? 'justify-center' : ''].join(' ')}
+      title={`${name} (${reason})`}
+      aria-disabled="true"
+    >
+      <Icon size={16} className="shrink-0" aria-hidden />
+      {!collapsed && <span className="truncate">{name}</span>}
+      <span className="sr-only">{collapsed ? `${name} (${reason})` : `(${reason})`}</span>
+    </div>
   )
 }
 
@@ -81,18 +107,7 @@ function PluginNavItem({
 
   if (!plugin.is_active) {
     return (
-      <div
-        className={[
-          baseItemCls,
-          'opacity-40 cursor-not-allowed',
-          inactiveItemCls,
-          collapsed ? 'justify-center' : '',
-        ].join(' ')}
-        title={collapsed ? `${plugin.name} (${t('sidebar.plugin_inactive')})` : t('sidebar.plugin_inactive')}
-      >
-        <Icon size={16} />
-        {!collapsed && <span>{plugin.name}</span>}
-      </div>
+      <UnavailableItem icon={Icon} name={plugin.name} reason={t('sidebar.plugin_inactive')} collapsed={collapsed} />
     )
   }
 
@@ -105,12 +120,13 @@ function PluginNavItem({
         to={to}
         onClick={onClose}
         title={collapsed ? plugin.name : undefined}
+        aria-label={collapsed ? plugin.name : undefined}
         className={({ isActive }) =>
           [baseItemCls, collapsed ? 'justify-center' : '', isActive ? activeItemCls : inactiveItemCls].join(' ')
         }
       >
-        <Icon size={16} />
-        {!collapsed && <span>{plugin.name}</span>}
+        <Icon size={16} className="shrink-0" aria-hidden />
+        {!collapsed && <span className="truncate">{plugin.name}</span>}
       </NavLink>
     )
   }
@@ -122,28 +138,18 @@ function PluginNavItem({
         target="_blank"
         rel="noreferrer"
         title={collapsed ? plugin.name : undefined}
+        aria-label={collapsed ? plugin.name : undefined}
         className={[baseItemCls, inactiveItemCls, collapsed ? 'justify-center' : ''].join(' ')}
         onClick={onClose}
       >
-        <Icon size={16} />
-        {!collapsed && <span>{plugin.name}</span>}
+        <Icon size={16} className="shrink-0" aria-hidden />
+        {!collapsed && <span className="truncate">{plugin.name}</span>}
       </a>
     )
   }
 
   return (
-    <div
-      className={[
-        baseItemCls,
-        'opacity-40 cursor-not-allowed',
-        inactiveItemCls,
-        collapsed ? 'justify-center' : '',
-      ].join(' ')}
-      title={collapsed ? `${plugin.name} (${t('sidebar.plugin_no_route')})` : t('sidebar.plugin_no_route')}
-    >
-      <Icon size={16} />
-      {!collapsed && <span>{plugin.name}</span>}
-    </div>
+    <UnavailableItem icon={Icon} name={plugin.name} reason={t('sidebar.plugin_no_route')} collapsed={collapsed} />
   )
 }
 
@@ -161,7 +167,8 @@ function NavEntryItem({
   collapsed?: boolean
 }) {
   const Icon = getPluginIcon(entry.icon)
-  const title = collapsed ? entry.label : entry.description ?? undefined
+  // The tooltip always carries the name: a truncated label must stay recoverable.
+  const title = entry.description && !collapsed ? `${entry.label} — ${entry.description}` : entry.label
   // route = a path inside the shell (API 1.10), iframe = the embedded page.
   const to = entry.open_mode === 'route' ? entry.url : navEntryPath(entry)
 
@@ -172,12 +179,13 @@ function NavEntryItem({
         target="_blank"
         rel="noreferrer"
         title={title}
+        aria-label={collapsed ? entry.label : undefined}
         className={[baseItemCls, inactiveItemCls, collapsed ? 'justify-center' : ''].join(' ')}
         onClick={onClose}
       >
-        <Icon size={16} />
+        <Icon size={16} className="shrink-0" aria-hidden />
         {!collapsed && <span className="flex-1 truncate">{entry.label}</span>}
-        {!collapsed && <ExternalLink size={12} className="opacity-60 shrink-0" />}
+        {!collapsed && <ExternalLink size={12} className="opacity-60 shrink-0" aria-hidden />}
       </a>
     )
   }
@@ -187,11 +195,12 @@ function NavEntryItem({
       to={to}
       onClick={onClose}
       title={title}
+      aria-label={collapsed ? entry.label : undefined}
       className={({ isActive }) =>
         [baseItemCls, collapsed ? 'justify-center' : '', isActive ? activeItemCls : inactiveItemCls].join(' ')
       }
     >
-      <Icon size={16} />
+      <Icon size={16} className="shrink-0" aria-hidden />
       {!collapsed && <span className="truncate">{entry.label}</span>}
     </NavLink>
   )
@@ -230,17 +239,17 @@ function HealthRow({
   const pct = total > 0 ? Math.round((up / total) * 100) : 0
   return (
     <div className="flex items-center gap-2.5">
-      <Icon size={14} className="text-[var(--lx-text-muted)] shrink-0" />
+      <Icon size={14} className="text-[var(--lx-text-muted)] shrink-0" aria-hidden />
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[11px] font-medium text-[var(--lx-text)]">{label}</span>
-          <span className="text-[11px] font-semibold tabular-nums" style={{ color: tone }}>
+          <span className="text-2xs font-medium text-[var(--lx-text)]">{label}</span>
+          <span className="text-2xs font-semibold tabular-nums" style={{ color: tone }}>
             {up}/{total}
           </span>
         </div>
         <div className="h-1 rounded-full overflow-hidden bg-[var(--lx-border-soft)]">
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full rounded-full transition-[width] duration-slow"
             style={{ width: `${pct}%`, background: tone }}
           />
         </div>
@@ -257,7 +266,7 @@ function HealthDot({ label, up, total }: { label: string; up: number; total: num
         className="w-2 h-2 rounded-full"
         style={{ background: tone, boxShadow: `0 0 6px ${tone}` }}
       />
-      <span className="text-[9px] font-semibold tabular-nums text-[var(--lx-text-muted)]">
+      <span className="text-3xs font-semibold tabular-nums text-[var(--lx-text-muted)]">
         {up}/{total}
       </span>
     </div>
@@ -266,12 +275,20 @@ function HealthDot({ label, up, total }: { label: string; up: number; total: num
 
 function SidebarHealth({
   collapsed,
+  loading,
+  to,
+  onNavigate,
   coreUp,
   coreTotal,
   pluginUp,
   pluginTotal,
 }: {
   collapsed?: boolean
+  /** No module list yet — show nothing rather than a false "0/0". */
+  loading?: boolean
+  /** Where the summary leads (plugin management), when the user may open it. */
+  to?: string
+  onNavigate?: () => void
   coreUp: number
   coreTotal: number
   pluginUp: number
@@ -281,20 +298,36 @@ function SidebarHealth({
   const coreLabel = t('sidebar.health_core', { defaultValue: 'Core' })
   const pluginLabel = t('sidebar.health_plugins', { defaultValue: 'Plugins' })
 
-  if (collapsed) {
-    return (
-      <div className="flex flex-col items-center gap-2.5 py-3">
-        <HealthDot label={coreLabel} up={coreUp} total={coreTotal} />
-        <HealthDot label={pluginLabel} up={pluginUp} total={pluginTotal} />
-      </div>
-    )
-  }
+  if (loading) return <div className={collapsed ? 'h-[4.25rem]' : 'h-[4.5rem]'} aria-hidden />
 
-  return (
-    <div className="lx-glass rounded-xl px-3 py-2.5 flex flex-col gap-2.5">
+  const body = collapsed ? (
+    <div className="flex flex-col items-center gap-2.5 py-3">
+      <HealthDot label={coreLabel} up={coreUp} total={coreTotal} />
+      <HealthDot label={pluginLabel} up={pluginUp} total={pluginTotal} />
+    </div>
+  ) : (
+    <div className="lx-glass rounded-lg px-3 py-2.5 flex flex-col gap-2.5">
       <HealthRow icon={Cpu} label={coreLabel} up={coreUp} total={coreTotal} />
       <HealthRow icon={Puzzle} label={pluginLabel} up={pluginUp} total={pluginTotal} />
     </div>
+  )
+
+  if (!to) return body
+  return (
+    <Link
+      to={to}
+      onClick={onNavigate}
+      className="block rounded-lg"
+      aria-label={t('sidebar.health_link', {
+        defaultValue: 'Systemzustand: Core {{coreUp}}/{{coreTotal}}, Plugins {{pluginUp}}/{{pluginTotal}}. Plugin-Verwaltung öffnen',
+        coreUp,
+        coreTotal,
+        pluginUp,
+        pluginTotal,
+      })}
+    >
+      {body}
+    </Link>
   )
 }
 
@@ -343,13 +376,15 @@ export default function Sidebar({
   // Health summary: Core = core modules up/total, Plugins = plugins up/total.
   // A module is "up" when active and not reporting a failing health status.
   const healthPlugins = health?.plugins ?? {}
+  // Plugins: only the ones that are switched on (or faulted) count. A plugin
+  // someone disabled on purpose is not a fault and must not keep the bar amber.
   const coreModules = allModules.filter((p) => p.type === 'CORE')
-  const pluginModules = allModules.filter((p) => p.type === 'PLUGIN')
+  const pluginModules = allModules.filter((p) => p.type === 'PLUGIN' && (p.is_active || isFaultStatus(p.status)))
   const coreUp = coreModules.filter(
     (p) => p.is_active && !isDownStatus(healthPlugins[p.id]?.status),
   ).length
   const pluginUp = pluginModules.filter(
-    (p) => p.is_active && !isDownStatus(healthPlugins[p.id]?.status),
+    (p) => isPluginUp(p) && !isDownStatus(healthPlugins[p.id]?.status),
   ).length
 
   return (
@@ -433,6 +468,9 @@ export default function Sidebar({
       >
         <SidebarHealth
           collapsed={collapsed}
+          loading={!plugins}
+          to={can(access, 'feature:plugins.manage') ? '/plugins' : undefined}
+          onNavigate={onClose}
           coreUp={coreUp}
           coreTotal={coreModules.length}
           pluginUp={pluginUp}

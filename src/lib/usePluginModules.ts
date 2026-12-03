@@ -10,6 +10,7 @@
  * globals set in main.tsx (window.__lyndrix_react / __lyndrix_react_dom_client).
  */
 
+import i18n from 'i18next'
 import type React from 'react'
 
 /** What the shell passes to `PluginApp` when the bundle is rendered inside a
@@ -37,7 +38,7 @@ export interface PluginModule {
 const moduleCache = new Map<string, PluginModule>()
 
 function safeId(pluginId: string): string {
-  return pluginId.replace(/[.\-]/g, '_')
+  return pluginId.replace(/[.-]/g, '_')
 }
 
 function globalName(pluginId: string): string {
@@ -75,7 +76,15 @@ export async function loadPluginModule(pluginId: string, version = 'dev'): Promi
       if (settled) return
       settled = true
       script.remove()
-      reject(new Error(`Zeitüberschreitung beim Laden des Plugin-Bundles '${pluginId}'`))
+      reject(
+        new Error(
+          i18n.t('errors.plugin_bundle_timeout', {
+            ns: 'ui',
+            id: pluginId,
+            defaultValue: "Zeitüberschreitung beim Laden des Plugin-Bundles '{{id}}'",
+          }),
+        ),
+      )
     }, 15_000)
 
     script.onload = () => {

@@ -124,10 +124,11 @@ function RequirePluginRoute({
 }
 
 function AuthShell({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
   return (
     <RequireAuth>
       <AppShell>
-        <ErrorBoundary>{children}</ErrorBoundary>
+        <ErrorBoundary resetOn={pathname}>{children}</ErrorBoundary>
       </AppShell>
     </RequireAuth>
   )
@@ -292,7 +293,7 @@ export default function App() {
           plugins === undefined ? (
             <AuthShell>
               <div className="max-w-5xl mx-auto px-6 py-8 flex gap-3 items-center">
-                <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin shrink-0" />
+                <div className="lx-spinner shrink-0" aria-hidden />
                 <p className="text-sm text-[var(--lx-text-muted)]">{t('shell.loading_plugin')}</p>
               </div>
             </AuthShell>
