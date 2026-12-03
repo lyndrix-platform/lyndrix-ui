@@ -94,7 +94,7 @@ export default function VaultSetupPage() {
               Vault wurde erfolgreich initialisiert. Warte auf Status-Update…
             </div>
             <div className="flex justify-center pt-2">
-              <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
+              <div className="lx-spinner" aria-hidden />
             </div>
           </div>
         ) : (

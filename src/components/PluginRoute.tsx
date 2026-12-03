@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { Suspense, Component, useCallback, useEffect, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -69,11 +70,13 @@ class PluginErrorBoundary extends Component<
   render() {
     if (this.state.error) {
       return (
-        <div className={this.props.compact ? 'px-4 py-8 text-center' : 'max-w-lg mx-auto px-6 py-12 text-center'}>
-          <p className="text-sm font-medium text-[var(--lx-text)] mb-1">Plugin-UI nicht verfügbar</p>
-          <p className="text-xs text-[var(--lx-text-muted)] mb-4">{this.state.error.message}</p>
-          <button onClick={this.props.onRetry} className="lx-btn lx-btn--secondary lx-btn--sm">
-            Erneut versuchen
+        <div role="alert" className={this.props.compact ? 'px-4 py-8 text-center' : 'max-w-lg mx-auto px-6 py-12 text-center'}>
+          <p className="text-sm font-semibold text-[var(--lx-text)] mb-1">
+            {i18n.t('errors.plugin_ui_unavailable', { ns: 'ui', defaultValue: 'Plugin-UI nicht verfügbar' })}
+          </p>
+          <p className="text-xs text-[var(--lx-text-muted)] mb-4 break-words">{this.state.error.message}</p>
+          <button type="button" onClick={this.props.onRetry} className="lx-btn lx-btn--secondary lx-btn--sm">
+            {i18n.t('plugin_runtime.retry', { ns: 'ui', defaultValue: 'Erneut versuchen' })}
           </button>
         </div>
       )
@@ -101,10 +104,11 @@ function RemotePlugin({
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function PluginSkeleton({ compact }: { compact?: boolean }) {
+  const { t } = useTranslation('ui')
   return (
-    <div className={compact ? 'px-4 py-6 flex gap-3 items-center' : 'max-w-5xl mx-auto px-6 py-8 flex gap-3 items-center'}>
-      <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin shrink-0" />
-      <p className="text-sm text-[var(--lx-text-muted)]">Plugin wird geladen…</p>
+    <div role="status" className={compact ? 'px-4 py-6 flex gap-3 items-center' : 'max-w-5xl mx-auto px-6 py-8 flex gap-3 items-center'}>
+      <div className="lx-spinner shrink-0" aria-hidden />
+      <p className="text-sm text-[var(--lx-text-muted)]">{t('shell.loading_plugin')}</p>
     </div>
   )
 }
@@ -150,7 +154,7 @@ function PluginWarmupPanel({ pluginName, runtime, compact }: { pluginName: strin
     : t('plugin_runtime.panel_title', { name: pluginName, defaultValue: '{{name}} is starting up' })
   return (
     <div className={`${compact ? 'px-4 py-8' : 'max-w-lg mx-auto px-6 py-16'} flex flex-col items-center gap-4 text-center`}>
-      <div className="w-8 h-8 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
+      <div className="lx-spinner" aria-hidden />
       <p className="text-sm font-semibold text-[var(--lx-text)]">{title}</p>
       {runtime.message && <p className="text-xs text-[var(--lx-text-muted)]">{runtime.message}</p>}
       <RuntimeProgress runtime={runtime} />
@@ -165,7 +169,7 @@ function PluginWarmupPanel({ pluginName, runtime, compact }: { pluginName: strin
 function PluginRuntimeBanner({ runtime, compact }: { runtime: PluginRuntime; compact?: boolean }) {
   const { t } = useTranslation('ui')
   const label = t(`plugin_runtime.${runtime.phase}`, { defaultValue: runtime.phase })
-  const tone = runtime.phase === 'degraded' ? 'var(--lx-state-paused, #d4a017)' : 'var(--lx-accent)'
+  const tone = runtime.phase === 'degraded' ? 'var(--lx-state-paused)' : 'var(--lx-accent)'
   return (
     <div className={compact ? 'px-3 pt-2' : 'mx-auto max-w-5xl px-6 pt-3'}>
       <div

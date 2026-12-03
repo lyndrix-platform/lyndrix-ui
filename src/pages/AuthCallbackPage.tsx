@@ -60,7 +60,7 @@ export default function AuthCallbackPage() {
         </div>
       ) : (
         <div className="flex gap-3 items-center">
-          <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
+          <div className="lx-spinner" aria-hidden />
           <p className="text-sm text-[var(--lx-text-muted)]">
             {t('login.sso_completing', { defaultValue: 'Completing sign-in…' })}
           </p>

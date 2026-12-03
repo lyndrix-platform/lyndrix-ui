@@ -22,7 +22,7 @@ export default function ExternalFramePage() {
   if (isPending && !entries) {
     return (
       <div className="max-w-5xl mx-auto px-6 py-8 flex gap-3 items-center">
-        <div className="w-5 h-5 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin shrink-0" />
+        <div className="lx-spinner shrink-0" aria-hidden />
         <p className="text-sm text-[var(--lx-text-muted)]">{t('shell.loading_plugin')}</p>
       </div>
     )

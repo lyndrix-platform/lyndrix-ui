@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { KeyRound } from 'lucide-react'
 import { login } from '../lib/auth'
-import { apiFetch } from '../lib/api'
+import { ApiError, NetworkError, apiFetch } from '../lib/api'
 import LyndrixLogo from '../components/LyndrixLogo'
 
 interface AuthProviderInfo {
@@ -38,7 +39,9 @@ const gridBg: React.CSSProperties = {
 }
 
 export default function LoginPage() {
+  const { t } = useTranslation('ui')
   const navigate = useNavigate()
+  const formId = useId()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -64,19 +67,34 @@ export default function LoginPage() {
       await login(username, password)
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed')
+      // Say what happened in the user's terms; the raw "Unauthorized" helped no one.
+      if (err instanceof ApiError && err.status === 401) {
+        setError(t('login.invalid_credentials', { defaultValue: 'Benutzername oder Passwort ist falsch.' }))
+      } else if (err instanceof NetworkError) {
+        setError(
+          t('login.unreachable', {
+            defaultValue: 'Der Server ist nicht erreichbar. Verbindung prüfen und erneut versuchen.',
+          }),
+        )
+      } else {
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : t('login.failed', { defaultValue: 'Anmeldung fehlgeschlagen.' }),
+        )
+      }
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center relative overflow-hidden px-4 py-8">
       {/* Dot grid */}
-      <div style={gridBg} />
+      <div style={gridBg} aria-hidden />
 
       {/* Glow orb — top right */}
-      <div style={{
+      <div aria-hidden style={{
         position: 'absolute',
         top: '-200px', right: '-200px',
         width: '600px', height: '600px',
@@ -87,7 +105,7 @@ export default function LoginPage() {
       }} />
 
       {/* Glow orb — bottom left */}
-      <div style={{
+      <div aria-hidden style={{
         position: 'absolute',
         bottom: '-200px', left: '-200px',
         width: '400px', height: '400px',
@@ -108,13 +126,23 @@ export default function LoginPage() {
             Lyndrix
           </h1>
         </div>
-        <p className="text-sm text-[var(--lx-text-muted)] mb-6">Melden Sie sich an</p>
+        <p className="text-sm text-[var(--lx-text-muted)] mb-6">
+          {t('login.prompt', { defaultValue: 'Melden Sie sich an' })}
+        </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="lx-label">Benutzername</label>
+            <label htmlFor={`${formId}-user`} className="lx-label">
+              {t('login.username', { defaultValue: 'Benutzername' })}
+            </label>
             <input
+              id={`${formId}-user`}
+              name="username"
               type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -124,9 +152,14 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="lx-label">Passwort</label>
+            <label htmlFor={`${formId}-pass`} className="lx-label">
+              {t('login.password', { defaultValue: 'Passwort' })}
+            </label>
             <input
+              id={`${formId}-pass`}
+              name="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -135,13 +168,18 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-[var(--lx-state-down)] bg-lx-state-down/10 border border-lx-state-down/20 px-3 py-2 rounded-md">
+            <p
+              role="alert"
+              className="text-sm text-[var(--lx-text)] bg-lx-state-down/10 border border-lx-state-down/30 px-3 py-2 rounded-md"
+            >
               {error}
             </p>
           )}
 
           <button type="submit" disabled={loading} className="lx-btn lx-btn--primary lx-btn--block mt-2">
-            {loading ? 'Anmelden…' : 'Anmelden'}
+            {loading
+              ? t('login.submitting', { defaultValue: 'Anmelden…' })
+              : t('login.submit', { defaultValue: 'Anmelden' })}
           </button>
         </form>
 
@@ -149,7 +187,9 @@ export default function LoginPage() {
           <div className="mt-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-px flex-1 bg-[var(--lx-border-soft)]" />
-              <span className="text-2xs uppercase tracking-wide text-[var(--lx-text-muted)]">oder</span>
+              <span className="text-2xs uppercase tracking-wide text-[var(--lx-text-muted)]">
+                {t('login.or', { defaultValue: 'oder' })}
+              </span>
               <div className="h-px flex-1 bg-[var(--lx-border-soft)]" />
             </div>
             <div className="flex flex-col gap-2">
@@ -158,10 +198,10 @@ export default function LoginPage() {
                   key={p.id}
                   type="button"
                   onClick={() => startSso()}
-                  className="lx-btn lx-btn--secondary lx-btn--block inline-flex items-center justify-center gap-2"
+                  className="lx-btn lx-btn--secondary lx-btn--block"
                 >
-                  <KeyRound size={15} />
-                  {`Mit ${p.label} anmelden`}
+                  <KeyRound size={15} aria-hidden />
+                  {t('login.sso_with', { provider: p.label, defaultValue: 'Mit {{provider}} anmelden' })}
                 </button>
               ))}
             </div>
