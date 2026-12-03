@@ -88,7 +88,7 @@ function ServiceRow({ svc, unknown }: { svc: BootServiceOut; unknown: boolean })
             {t(`boot.service.${svc.id}`, { defaultValue: svc.id })}
           </span>
           {!unknown && svc.progress && svc.progress.total > 0 && (
-            <span className="text-[11px] font-mono text-[var(--lx-text-muted)]">
+            <span className="text-2xs font-mono text-[var(--lx-text-muted)]">
               {svc.progress.done}/{svc.progress.total}
             </span>
           )}
@@ -96,7 +96,7 @@ function ServiceRow({ svc, unknown }: { svc: BootServiceOut; unknown: boolean })
         {detail && <p className="text-xs text-[var(--lx-text-muted)] truncate">{detail}</p>}
       </div>
       <span
-        className="flex items-center gap-1.5 text-[11px] font-semibold shrink-0"
+        className="flex items-center gap-1.5 text-2xs font-semibold shrink-0"
         style={{ color: meta.tone }}
         title={t(`boot.status.${status}`, { defaultValue: status })}
       >
@@ -172,7 +172,7 @@ export default function BootScreen({
             </div>
             {status && (
               <span
-                className="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 shrink-0"
+                className="text-3xs font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 shrink-0"
                 style={{
                   color: status.mode === 'cluster' ? 'var(--lx-accent-3)' : 'var(--lx-text-muted)',
                   border: '1px solid var(--lx-border-soft)',
@@ -185,7 +185,7 @@ export default function BootScreen({
 
           {status && (
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-[11px] text-[var(--lx-text-muted)]">
+              <div className="flex items-center justify-between text-2xs text-[var(--lx-text-muted)]">
                 <span>
                   {unreachable
                     ? t('boot.phase.unreachable')

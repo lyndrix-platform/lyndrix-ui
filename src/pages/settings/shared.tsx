@@ -16,7 +16,7 @@ export function EnvBadge() {
   return (
     <span
       title={t('common.env_locked_title')}
-      className="inline-flex items-center gap-0.5 text-[10px] text-[var(--lx-warning)] bg-lx-warning/10 px-1.5 py-0.5 rounded"
+      className="inline-flex items-center gap-0.5 text-3xs text-[var(--lx-warning)] bg-lx-warning/10 px-1.5 py-0.5 rounded"
     >
       <Lock size={9} />
       ENV
@@ -32,8 +32,8 @@ export function EnvBadge() {
 export function EnvHint({ envVar, envValue }: { envVar: string; envValue?: string }) {
   const { t } = useTranslation('ui')
   return (
-    <p className="mt-0.5 text-[10px] flex items-center gap-1.5 flex-wrap">
-      <code className="font-mono bg-lx-warning/10 px-1.5 py-0.5 rounded text-[var(--lx-warning)] text-[9px] leading-none break-all">
+    <p className="mt-0.5 text-3xs flex items-center gap-1.5 flex-wrap">
+      <code className="font-mono bg-lx-warning/10 px-1.5 py-0.5 rounded text-[var(--lx-warning)] text-3xs leading-none break-all">
         {envVar}
         {envValue !== undefined ? `="${envValue}"` : ''}
       </code>
@@ -65,7 +65,7 @@ export function Field({
       </div>
       {children}
       {locked && envVar && <EnvHint envVar={envVar} envValue={envValue} />}
-      {hint && <p className="text-[10px] text-[var(--lx-text-muted)]">{hint}</p>}
+      {hint && <p className="text-3xs text-[var(--lx-text-muted)]">{hint}</p>}
     </div>
   )
 }

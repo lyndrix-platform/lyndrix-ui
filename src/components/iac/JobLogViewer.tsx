@@ -47,7 +47,7 @@ export default function JobLogViewer({ jobId, live = true, height = 600 }: JobLo
   const Row = ({ index, style }: ListChildComponentProps) => (
     <div
       style={style}
-      className="px-3 whitespace-pre font-mono text-[11px] leading-[18px] text-[var(--lx-log-accent)]"
+      className="px-3 whitespace-pre font-mono text-2xs leading-[18px] text-[var(--lx-log-accent)]"
     >
       {lines[index]}
     </div>

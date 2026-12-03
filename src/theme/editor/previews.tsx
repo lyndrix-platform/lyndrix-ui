@@ -21,7 +21,7 @@ import type { GroupId } from './groups/common'
 /** Eyebrow label above a preview block. */
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
+    <p className="text-3xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
       {children}
     </p>
   )
@@ -192,7 +192,7 @@ function GradientFamily() {
       {(['success', 'warning', 'info', 'danger'] as const).map((g) => (
         <div key={g} className="flex flex-col gap-1">
           <div className="h-6 rounded-md" style={{ background: `var(--lx-gradient-${g})` }} />
-          <span className="text-[10px]" style={{ color: 'var(--lx-text-muted)' }}>
+          <span className="text-3xs" style={{ color: 'var(--lx-text-muted)' }}>
             {g}
           </span>
         </div>
@@ -203,7 +203,7 @@ function GradientFamily() {
 
 function TerminalSample() {
   return (
-    <div className="lx-terminal text-[11px]">
+    <div className="lx-terminal text-2xs">
       <div>
         <span className="lx-terminal-accent">lyndrix@core</span>:~$ systemctl status vault
       </div>
@@ -268,7 +268,7 @@ function ShadowChips() {
             className="w-11 h-11 rounded-lg bg-[var(--lx-surface)] border border-[var(--lx-border-soft)]"
             style={{ boxShadow: `var(--lx-shadow-${k})` }}
           />
-          <span className="text-[10px]" style={{ color: 'var(--lx-text-muted)' }}>
+          <span className="text-3xs" style={{ color: 'var(--lx-text-muted)' }}>
             {k}
           </span>
         </div>
@@ -291,7 +291,7 @@ function GlassTile({ t }: { t: TFunction }) {
     >
       <div className="grid grid-cols-2 gap-3">
         <div className="lx-card p-3">
-          <p className="text-[11px]" style={{ color: 'var(--lx-text-muted)' }}>
+          <p className="text-2xs" style={{ color: 'var(--lx-text-muted)' }}>
             {t('editor.preview.card', { defaultValue: 'Card' })}
           </p>
           <p className="text-sm font-semibold" style={{ color: 'var(--lx-text)' }}>
@@ -300,7 +300,7 @@ function GlassTile({ t }: { t: TFunction }) {
         </div>
         <GlassSurface>
           <div className="px-3 py-3">
-            <p className="text-[11px]" style={{ color: 'var(--lx-text-muted)' }}>
+            <p className="text-2xs" style={{ color: 'var(--lx-text-muted)' }}>
               {t('editor.preview.glass', { defaultValue: 'Glass' })}
             </p>
             <p className="text-sm font-semibold" style={{ color: 'var(--lx-text)' }}>
@@ -357,7 +357,7 @@ function ShapeSample({ t }: { t: TFunction }) {
                 background: 'var(--lx-surface)',
               }}
             />
-            <span className="text-[10px]" style={{ color: 'var(--lx-text-muted)' }}>
+            <span className="text-3xs" style={{ color: 'var(--lx-text-muted)' }}>
               {label}
             </span>
           </div>
@@ -412,7 +412,7 @@ function MotionSample({ t }: { t: TFunction }) {
           }}
         />
       </div>
-      <p className="text-[10px]" style={{ color: 'var(--lx-text-muted)' }}>
+      <p className="text-3xs" style={{ color: 'var(--lx-text-muted)' }}>
         {t('editor.preview.motion_note', { defaultValue: 'Loops at the slow-transition duration.' })}
       </p>
     </div>

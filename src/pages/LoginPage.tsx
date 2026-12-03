@@ -149,7 +149,7 @@ export default function LoginPage() {
           <div className="mt-5">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-px flex-1 bg-[var(--lx-border-soft)]" />
-              <span className="text-[11px] uppercase tracking-wide text-[var(--lx-text-muted)]">oder</span>
+              <span className="text-2xs uppercase tracking-wide text-[var(--lx-text-muted)]">oder</span>
               <div className="h-px flex-1 bg-[var(--lx-border-soft)]" />
             </div>
             <div className="flex flex-col gap-2">

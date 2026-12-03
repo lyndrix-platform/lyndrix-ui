@@ -82,7 +82,7 @@ function MutedNotificationsCard() {
                 {s.plugin_name} / {s.endpoint_name}
               </span>
               {s.description && (
-                <p className="text-[10px] text-[var(--lx-text-muted)] truncate">{s.description}</p>
+                <p className="text-3xs text-[var(--lx-text-muted)] truncate">{s.description}</p>
               )}
             </div>
           </label>
@@ -329,12 +329,12 @@ export default function ProfileSection(_: {
                       {s.label.replace(/^web-session(\s*·\s*|-)?/, '') || t('profile_section.session_generic')}
                     </span>
                     {isCurrent(s) && (
-                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-lx-state-up/15 text-[var(--lx-state-up)]">
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-3xs font-medium bg-lx-state-up/15 text-[var(--lx-state-up)]">
                         {t('profile_section.session_current')}
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[var(--lx-text-muted)]">
+                  <div className="text-2xs text-[var(--lx-text-muted)]">
                     {fmtDate(s.created_at)}
                     {s.last_used_at && ` · ${t('profile_section.session_last_used')} ${fmtDate(s.last_used_at)}`}
                   </div>
@@ -386,7 +386,7 @@ export default function ProfileSection(_: {
             </div>
             <button
               onClick={() => setCreatedToken(null)}
-              className="mt-2 text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
+              className="mt-2 text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-text)]"
             >
               {t('common.close')}
             </button>

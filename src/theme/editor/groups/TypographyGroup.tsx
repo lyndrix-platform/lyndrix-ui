@@ -85,7 +85,7 @@ export default function TypographyGroup({ draft, dispatch }: GroupProps) {
         {advanced && (
           <div className="flex flex-col gap-3 mt-3">
             <GroupSubhead>{t('editor.type.micro', { defaultValue: 'Micro type sizes' })}</GroupSubhead>
-            <p className="text-[11px] text-[var(--lx-text-muted)] -mt-1">
+            <p className="text-2xs text-[var(--lx-text-muted)] -mt-1">
               {t('editor.type.micro_desc', {
                 defaultValue:
                   'Eyebrow / meta label sizes. Default is calc(rem × text scale), so they follow the scale above — override to pin exactly.',

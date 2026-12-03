@@ -61,7 +61,7 @@ export default function BackgroundCard() {
   return (
     <Card>
       <SectionTitle>{t('appearance.background', { defaultValue: 'Background image' })}</SectionTitle>
-      <p className="text-[10px] uppercase tracking-wide text-[var(--lx-text-subtle)] mb-1">
+      <p className="text-3xs uppercase tracking-wide text-[var(--lx-text-subtle)] mb-1">
         {t('appearance.scope_account_caption', {
           defaultValue: 'My account · syncs across devices',
         })}

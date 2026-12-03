@@ -244,7 +244,7 @@ export default function ThemeCard() {
                 </span>
                 {label}
               </span>
-              <span className="block mt-1 text-[11px] text-[var(--lx-text-muted)] pl-6">
+              <span className="block mt-1 text-2xs text-[var(--lx-text-muted)] pl-6">
                 {hint}
               </span>
             </button>
@@ -270,7 +270,7 @@ export default function ThemeCard() {
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-[var(--lx-warning)]">
+          <p className="text-2xs text-[var(--lx-warning)]">
             ⚠️{' '}
             {t('appearance.theme_both_warn', {
               defaultValue: 'Changing this updates the server default for all users.',
@@ -320,7 +320,7 @@ export default function ThemeCard() {
                 {t('appearance.scope_browser', { defaultValue: 'This browser' })}
               </ScopePill>
             </div>
-            <p className="text-[11px] text-[var(--lx-text-muted)]">{effectiveSource}</p>
+            <p className="text-2xs text-[var(--lx-text-muted)]">{effectiveSource}</p>
           </div>
 
           {/* NiceGUI (server) row — drives PUT /api/themes/active (all users) */}
@@ -341,7 +341,7 @@ export default function ThemeCard() {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-[var(--lx-warning)]">
+            <p className="text-2xs text-[var(--lx-warning)]">
               ⚠️{' '}
               {t('appearance.nicegui_warn', {
                 defaultValue: 'System default (all users).',
@@ -544,7 +544,7 @@ function ManageThemes({
                 />
                 <span className="truncate text-[var(--lx-text)]">{id}</span>
                 {id === activeTheme && (
-                  <span className="text-[10px] uppercase tracking-wide text-[var(--lx-accent)]">
+                  <span className="text-3xs uppercase tracking-wide text-[var(--lx-accent)]">
                     {t('appearance.badge_active')}
                   </span>
                 )}
@@ -588,7 +588,7 @@ function ManageThemes({
       {/* Upload */}
       {!writeDenied && (
         <div>
-          <p className="text-[11px] text-[var(--lx-text-muted)] mb-2">
+          <p className="text-2xs text-[var(--lx-text-muted)] mb-2">
             {t('appearance.upload_short', {
               defaultValue: 'Upload a theme ZIP (tokens.json + components.json).',
             })}

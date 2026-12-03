@@ -45,13 +45,13 @@ export function ColorField({
           {edited && (
             <button
               onClick={onReset}
-              className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+              className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
             >
               reset
             </button>
           )}
         </div>
-        {note && <p className="text-[10px] text-[var(--lx-text-muted)] leading-tight">{note}</p>}
+        {note && <p className="text-3xs text-[var(--lx-text-muted)] leading-tight">{note}</p>}
       </div>
       <input
         type="text"
@@ -98,7 +98,7 @@ export function SliderField({
           {edited && onReset && (
             <button
               onClick={onReset}
-              className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+              className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
             >
               reset
             </button>
@@ -115,7 +115,7 @@ export function SliderField({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="w-full mt-1.5 accent-[var(--lx-accent)] cursor-pointer"
       />
-      {desc && <p className="text-[11px] text-[var(--lx-text-muted)] mt-0.5">{desc}</p>}
+      {desc && <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">{desc}</p>}
     </div>
   )
 }
@@ -157,7 +157,7 @@ export function TextField({
         {edited && onReset && (
           <button
             onClick={onReset}
-            className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+            className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
           >
             reset
           </button>
@@ -177,7 +177,7 @@ export function TextField({
         }}
         className={`lx-input text-xs ${mono ? 'lx-mono' : ''}`}
       />
-      {desc && <p className="text-[10px] text-[var(--lx-text-muted)]">{desc}</p>}
+      {desc && <p className="text-3xs text-[var(--lx-text-muted)]">{desc}</p>}
     </div>
   )
 }
@@ -212,7 +212,7 @@ export function NumberField({
         {edited && onReset && (
           <button
             onClick={onReset}
-            className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+            className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
           >
             reset
           </button>
@@ -227,7 +227,7 @@ export function NumberField({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="lx-input lx-mono text-xs !py-1.5"
       />
-      {desc && <p className="text-[10px] text-[var(--lx-text-muted)]">{desc}</p>}
+      {desc && <p className="text-3xs text-[var(--lx-text-muted)]">{desc}</p>}
     </div>
   )
 }
@@ -276,7 +276,7 @@ export function PresetRow({
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <span className="text-[11px] font-medium text-[var(--lx-text-muted)]">{label}</span>
+        <span className="text-2xs font-medium text-[var(--lx-text-muted)]">{label}</span>
       )}
       <div className="flex flex-wrap gap-2">
         {presets.map((p) => {
@@ -306,7 +306,7 @@ export function PresetRow({
 /** Small section sub-heading used inside group panels. */
 export function GroupSubhead({ children }: { children: React.ReactNode }) {
   return (
-    <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mt-1">
+    <h4 className="text-2xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)] mt-1">
       {children}
     </h4>
   )

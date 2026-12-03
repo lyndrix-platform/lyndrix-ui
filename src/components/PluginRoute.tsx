@@ -154,7 +154,7 @@ function PluginWarmupPanel({ pluginName, runtime, compact }: { pluginName: strin
       <p className="text-sm font-semibold text-[var(--lx-text)]">{title}</p>
       {runtime.message && <p className="text-xs text-[var(--lx-text-muted)]">{runtime.message}</p>}
       <RuntimeProgress runtime={runtime} />
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('plugin_runtime.elapsed', { seconds: elapsed, defaultValue: '{{seconds}} s' })} · {t('plugin_runtime.panel_hint', { defaultValue: "The plugin's API pauses until this is done. This page continues by itself." })}
       </p>
     </div>

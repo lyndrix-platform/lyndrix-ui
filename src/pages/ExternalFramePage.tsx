@@ -68,7 +68,7 @@ export default function ExternalFramePage() {
       <div className="flex items-center gap-2.5 px-4 py-2 border-b border-[var(--lx-border-soft)] shrink-0">
         <Icon size={16} className="text-[var(--lx-accent)] shrink-0" />
         <span className="text-sm font-medium text-[var(--lx-text)] truncate">{entry.label}</span>
-        <span className="hidden sm:inline text-[11px] text-[var(--lx-text-muted)] truncate">
+        <span className="hidden sm:inline text-2xs text-[var(--lx-text-muted)] truncate">
           {t('external.blocked_hint')}
         </span>
         <a

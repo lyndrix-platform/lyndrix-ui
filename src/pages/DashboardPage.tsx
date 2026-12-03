@@ -108,7 +108,7 @@ function StatTile({
           </span>
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] text-[var(--lx-text-muted)]">{label}</p>
+          <p className="text-2xs text-[var(--lx-text-muted)]">{label}</p>
           <p className="text-base font-semibold text-[var(--lx-text)] truncate leading-tight mt-0.5">
             {value}
           </p>

@@ -54,7 +54,7 @@ function ActionRow({ pluginId, field }: { pluginId: string; field: PluginSetting
             <p className="text-xs text-[var(--lx-text-muted)] mt-0.5">{field.description}</p>
           )}
           {field.danger && (
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--lx-state-down)' }}>
+            <p className="text-2xs mt-0.5" style={{ color: 'var(--lx-state-down)' }}>
               {t('plugin_actions.danger_hint')}
             </p>
           )}

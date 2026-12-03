@@ -68,7 +68,7 @@ export default function SizingGroup({ draft, dispatch }: GroupProps) {
       {/* Z-index scale — numeric only (no visual preview). */}
       <div className="border-t border-[var(--lx-border-soft)] pt-4 flex flex-col gap-3">
         <GroupSubhead>{t('editor.sizing.zindex', { defaultValue: 'Stacking order (z-index)' })}</GroupSubhead>
-        <p className="text-[11px] text-[var(--lx-text-muted)] -mt-1">
+        <p className="text-2xs text-[var(--lx-text-muted)] -mt-1">
           {t('editor.sizing.zindex_note', {
             defaultValue: 'Ordering of floating layers. No visual preview — keep dropdown < modal < toast.',
           })}

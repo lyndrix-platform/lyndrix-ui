@@ -20,7 +20,7 @@ const LANG_ENDONYMS: Record<string, string> = { de: 'Deutsch', en: 'English' }
 /** Small label shown above each quick control (lighter than SectionTitle). */
 function QuickLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
+    <span className="text-3xs font-semibold uppercase tracking-wide text-[var(--lx-text-muted)]">
       {children}
     </span>
   )
@@ -137,14 +137,14 @@ export default function QuickRow() {
               onChange={(e) => changeScale(Number(e.target.value))}
             />
             <button
-              className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] disabled:opacity-40"
+              className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] disabled:opacity-40"
               onClick={() => changeScale(UI_SCALE_DEFAULT)}
               disabled={scale === UI_SCALE_DEFAULT}
             >
               {t('appearance.reset_color', { defaultValue: 'Reset' })}
             </button>
           </div>
-          <p className="text-[10px] text-[var(--lx-text-muted)]">
+          <p className="text-3xs text-[var(--lx-text-muted)]">
             {t('appearance.ui_scale_caption', { defaultValue: 'This browser only.' })}
           </p>
         </div>

@@ -154,7 +154,7 @@ function RawVarRow({ name, css }: { name: string; css: CssVarTools }) {
     <button
       onClick={() => css.reset(name)}
       title={t('editor.reset', { defaultValue: 'Reset' })}
-      className="inline-flex items-center gap-1 text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] shrink-0"
+      className="inline-flex items-center gap-1 text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] shrink-0"
     >
       <RotateCcw size={11} />
       {t('editor.reset', { defaultValue: 'Reset' })}
@@ -178,7 +178,7 @@ function RawVarRow({ name, css }: { name: string; css: CssVarTools }) {
         </label>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <code className="lx-mono text-[11px] text-[var(--lx-text)] truncate">{name}</code>
+            <code className="lx-mono text-2xs text-[var(--lx-text)] truncate">{name}</code>
             {edited && <span className="w-1.5 h-1.5 rounded-full bg-[var(--lx-accent)] shrink-0" />}
           </div>
           {reset}
@@ -203,7 +203,7 @@ function RawVarRow({ name, css }: { name: string; css: CssVarTools }) {
             style={{ background: value }}
           />
         )}
-        <code className="lx-mono text-[11px] text-[var(--lx-text)] truncate">{name}</code>
+        <code className="lx-mono text-2xs text-[var(--lx-text)] truncate">{name}</code>
         {edited && <span className="w-1.5 h-1.5 rounded-full bg-[var(--lx-accent)] shrink-0" />}
         <span className="ml-auto">{reset}</span>
       </div>
@@ -226,7 +226,7 @@ function KindTag({ kind }: { kind: Kind }) {
   const engine = kind === 'engine'
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
+      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-3xs font-semibold uppercase tracking-wide"
       style={{
         borderColor: engine ? 'var(--lx-warning)' : 'var(--lx-border-soft)',
         color: engine ? 'var(--lx-warning)' : 'var(--lx-text-muted)',
@@ -258,7 +258,7 @@ export default function RawVariablesGroup({ draft, dispatch, mode, baseCssVars }
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[11px] text-[var(--lx-text-muted)]">
+      <p className="text-2xs text-[var(--lx-text-muted)]">
         {t('editor.raw.intro', {
           defaultValue:
             'Override ANY --lx-* variable directly (current {{mode}} mode). Includes engine-composed vars with no semantic control. Saved into the pack’s css_variables.',
@@ -302,12 +302,12 @@ export default function RawVariablesGroup({ draft, dispatch, mode, baseCssVars }
           <div className="flex items-center gap-2 flex-wrap">
             <GroupSubhead>{t(section.titleKey, { defaultValue: section.title })}</GroupSubhead>
             <KindTag kind={section.kind} />
-            <span className="ml-auto text-[10px] text-[var(--lx-text-subtle)] tabular-nums">
+            <span className="ml-auto text-3xs text-[var(--lx-text-subtle)] tabular-nums">
               {section.matched.length}
             </span>
           </div>
           {section.note && (
-            <p className="text-[10px] text-[var(--lx-text-muted)] leading-snug -mt-1">
+            <p className="text-3xs text-[var(--lx-text-muted)] leading-snug -mt-1">
               {t(section.noteKey ?? '', { defaultValue: section.note })}
             </p>
           )}

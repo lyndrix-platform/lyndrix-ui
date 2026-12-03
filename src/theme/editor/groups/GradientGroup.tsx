@@ -103,14 +103,14 @@ export default function GradientGroup({ draft, dispatch }: GroupProps) {
                 </span>
                 <span className="flex items-center gap-2">
                   <button
-                    className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+                    className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
                     onClick={() => setGradient(key, CANONICAL[key])}
                   >
                     {t('editor.gradient.rebuild_tokens', { defaultValue: 'rebuild from tokens' })}
                   </button>
                   {edited && (
                     <button
-                      className="text-[10px] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
+                      className="text-3xs text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)]"
                       onClick={() => resetGradient(key)}
                     >
                       reset
