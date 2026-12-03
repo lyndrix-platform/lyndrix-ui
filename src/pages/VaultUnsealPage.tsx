@@ -1,31 +1,16 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../lib/api'
 import { useSSE } from '../lib/useSSE'
-import LyndrixLogo from '../components/LyndrixLogo'
+import AuthFrame from '../components/AuthFrame'
 import type { VaultStatusResponse } from '../lib/types'
 
-const gradientText: React.CSSProperties = {
-  background: 'linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2))',
-  WebkitBackgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-  backgroundClip: 'text',
-}
-
-const gridBg: React.CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  backgroundImage: [
-    'linear-gradient(color-mix(in srgb, var(--lx-accent) 4%, transparent) 1px, transparent 1px)',
-    'linear-gradient(90deg, color-mix(in srgb, var(--lx-accent) 4%, transparent) 1px, transparent 1px)',
-  ].join(','),
-  backgroundSize: '40px 40px',
-  maskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%)',
-}
-
 export default function VaultUnsealPage() {
+  const { t } = useTranslation('ui')
   const navigate = useNavigate()
+  const keyId = useId()
   const [key, setKey] = useState('')
   const [unsealing, setUnsealing] = useState(false)
 
@@ -67,95 +52,81 @@ export default function VaultUnsealPage() {
   const isAutoUnseal = vaultStatus && !vaultStatus.sealed
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      <div style={gridBg} />
-
-      <div style={{
-        position: 'absolute', top: '-200px', right: '-200px',
-        width: '600px', height: '600px',
-        background: 'radial-gradient(circle, color-mix(in srgb, var(--lx-accent-3) 12%, transparent), transparent 70%)',
-        filter: 'blur(80px)', opacity: 0.5, pointerEvents: 'none',
-      }} />
-
-      <div
-        className="relative z-10 w-full max-w-sm p-8 rounded-lg border border-[var(--lx-border-soft)] backdrop-blur-[var(--lx-blur-md)]"
-        style={{ background: 'var(--lx-surface-glass)' }}
-      >
-        <div className="flex items-center gap-3 mb-2">
-          <LyndrixLogo size={36} />
-          <h1 className="text-2xl font-semibold tracking-tight" style={gradientText}>
-            Vault entsperren
-          </h1>
+    <AuthFrame
+      title={t('vault.unseal_title', { defaultValue: 'Vault entsperren' })}
+      subtitle={
+        isAutoUnseal
+          ? t('vault.auto_unseal_running', { defaultValue: 'Auto-Unseal läuft… bitte warten.' })
+          : t('vault.sealed_prompt', { defaultValue: 'Die Vault ist versiegelt. Unseal-Schlüssel eingeben.' })
+      }
+    >
+      {isAutoUnseal ? (
+        <div className="flex justify-center py-4">
+          <div className="lx-spinner" role="status" aria-label={t('common.loading')} />
         </div>
-        <p className="text-sm text-[var(--lx-text-muted)] mb-6">
-          {isAutoUnseal
-            ? 'Auto-Unseal läuft… bitte warten.'
-            : 'Die Vault ist versiegelt. Unseal-Schlüssel eingeben.'}
-        </p>
-
-        {isAutoUnseal ? (
-          <div className="flex justify-center py-4">
-            <div className="w-6 h-6 border-2 border-[var(--lx-accent)] border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : (
-          <form
-            onSubmit={(e) => { e.preventDefault(); unsealMutation.mutate() }}
-            className="flex flex-col gap-4"
-          >
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-[var(--lx-text-muted)] uppercase tracking-wide">
-                Unseal-Schlüssel
-              </label>
-              <input
-                type="password"
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                placeholder="Schlüssel eingeben…"
-                className="px-3 py-2 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-border-soft)] text-[var(--lx-text)] text-sm outline-none focus:border-[var(--lx-accent)] transition-colors font-mono"
-              />
-            </div>
-
-            {unsealMutation.isError && (
-              <p className="text-sm text-[var(--lx-state-down)] bg-[var(--lx-elevated)] px-3 py-2 rounded-md">
-                {unsealMutation.error instanceof Error
-                  ? unsealMutation.error.message
-                  : 'Entsperren fehlgeschlagen'}
-              </p>
-            )}
-
-            {unsealMutation.isSuccess && (
-              <p className="text-sm text-[var(--lx-state-up)] bg-[var(--lx-elevated)] px-3 py-2 rounded-md">
-                Unseal-Anfrage gesendet. Warte auf Vault…
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={unsealing || unsealMutation.isPending}
-              className="py-2 rounded-md font-semibold text-sm disabled:opacity-40 transition-opacity hover:opacity-90"
-              style={{
-                background: 'linear-gradient(135deg, var(--lx-accent), var(--lx-accent-2))',
-                color: 'var(--lx-bg)',
-              }}
-            >
-              {unsealing ? 'Entsperre…' : 'Entsperren'}
-            </button>
-          </form>
-        )}
-
-        {vaultStatus && (
-          <div className="mt-4 pt-4 border-t border-[var(--lx-border-soft)] flex items-center gap-2 text-xs text-[var(--lx-text-muted)]">
-            <span
-              className={`w-1.5 h-1.5 rounded-full inline-block ${
-                vaultStatus.connected ? 'bg-[var(--lx-state-up)]' : 'bg-[var(--lx-state-down)]'
-              }`}
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            unsealMutation.mutate()
+          }}
+          className="flex flex-col gap-4"
+        >
+          <div>
+            <label htmlFor={keyId} className="lx-label">
+              {t('vault.unseal_key', { defaultValue: 'Unseal-Schlüssel' })}
+            </label>
+            <input
+              id={keyId}
+              type="password"
+              autoComplete="off"
+              autoFocus
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder={t('vault.unseal_key_placeholder', { defaultValue: 'Schlüssel eingeben…' })}
+              className="lx-input lx-mono"
             />
-            Vault {vaultStatus.connected ? 'erreichbar' : 'nicht erreichbar'}
-            <span className="mx-1">·</span>
-            {vaultStatus.sealed ? 'versiegelt' : 'entsperrt'}
           </div>
-        )}
-      </div>
-    </div>
+
+          {unsealMutation.isError && (
+            <p role="alert" className="text-sm text-[var(--lx-text)] bg-lx-state-down/10 border border-lx-state-down/30 px-3 py-2 rounded-md">
+              {unsealMutation.error instanceof Error
+                ? unsealMutation.error.message
+                : t('vault.unseal_failed', { defaultValue: 'Entsperren fehlgeschlagen' })}
+            </p>
+          )}
+
+          {unsealMutation.isSuccess && (
+            <p role="status" className="text-sm text-[var(--lx-text)] bg-lx-state-up/10 border border-lx-state-up/30 px-3 py-2 rounded-md">
+              {t('vault.unseal_sent', { defaultValue: 'Unseal-Anfrage gesendet. Warte auf Vault…' })}
+            </p>
+          )}
+
+          <button type="submit" disabled={unsealing || unsealMutation.isPending} className="lx-btn lx-btn--primary lx-btn--block">
+            {unsealing
+              ? t('vault.unsealing', { defaultValue: 'Entsperre…' })
+              : t('vault.unseal_btn', { defaultValue: 'Entsperren' })}
+          </button>
+        </form>
+      )}
+
+      {vaultStatus && (
+        <div className="mt-4 pt-4 border-t border-[var(--lx-border-soft)] flex items-center gap-2 text-xs text-[var(--lx-text-muted)]">
+          <span
+            aria-hidden
+            className={`w-1.5 h-1.5 rounded-full inline-block ${
+              vaultStatus.connected ? 'bg-[var(--lx-state-up)]' : 'bg-[var(--lx-state-down)]'
+            }`}
+          />
+          {vaultStatus.connected
+            ? t('vault.reachable', { defaultValue: 'Vault erreichbar' })
+            : t('vault.unreachable', { defaultValue: 'Vault nicht erreichbar' })}
+          <span className="mx-1" aria-hidden>·</span>
+          {vaultStatus.sealed
+            ? t('vault.sealed', { defaultValue: 'versiegelt' })
+            : t('vault.unsealed', { defaultValue: 'entsperrt' })}
+        </div>
+      )}
+    </AuthFrame>
   )
 }
