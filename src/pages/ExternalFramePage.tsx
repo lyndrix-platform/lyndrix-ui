@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'lucide-react'
@@ -14,6 +15,8 @@ export default function ExternalFramePage() {
   const { t } = useTranslation('ui')
   const { pluginId, entryId } = useParams<{ pluginId: string; entryId: string }>()
   const { data: entries, isPending } = useNavEntries()
+  // URL whose document has finished loading (see the iframe below).
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
 
   const entry = entries?.find(
     (e) => safePluginId(e.plugin_id) === pluginId && e.id === decodeURIComponent(entryId ?? ''),
@@ -44,7 +47,7 @@ export default function ExternalFramePage() {
   if (entry.open_mode === 'new_tab') {
     return (
       <div className="max-w-3xl mx-auto px-6 py-10 flex flex-col items-center gap-4 text-center">
-        <Icon size={28} className="text-[var(--lx-accent)]" />
+        <Icon size={28} className="text-[var(--lx-accent)]" aria-hidden />
         <h1 className="text-lg font-semibold text-[var(--lx-text)]">{entry.label}</h1>
         {entry.description && (
           <p className="text-sm text-[var(--lx-text-muted)]">{entry.description}</p>
@@ -54,9 +57,9 @@ export default function ExternalFramePage() {
           href={entry.url}
           target="_blank"
           rel="noreferrer"
-          className="lx-btn lx-btn--primary inline-flex items-center gap-2"
+          className="lx-btn lx-btn--primary"
         >
-          <ExternalLink size={14} />
+          <ExternalLink size={14} aria-hidden />
           {t('external.open_new_tab')}
         </a>
       </div>
@@ -65,9 +68,9 @@ export default function ExternalFramePage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-2.5 px-4 py-2 border-b border-[var(--lx-border-soft)] shrink-0">
-        <Icon size={16} className="text-[var(--lx-accent)] shrink-0" />
-        <span className="text-sm font-medium text-[var(--lx-text)] truncate">{entry.label}</span>
+      <div className="flex items-center gap-2.5 px-4 py-2 border-b border-[var(--lx-border-soft)] bg-[var(--lx-surface)] shrink-0">
+        <Icon size={16} className="text-[var(--lx-accent)] shrink-0" aria-hidden />
+        <h1 className="text-sm font-semibold text-[var(--lx-text)] truncate">{entry.label}</h1>
         <span className="hidden sm:inline text-2xs text-[var(--lx-text-muted)] truncate">
           {t('external.blocked_hint')}
         </span>
@@ -76,9 +79,10 @@ export default function ExternalFramePage() {
           target="_blank"
           rel="noreferrer"
           title={t('external.open_new_tab')}
-          className="ml-auto lx-btn lx-btn--secondary lx-btn--sm inline-flex items-center gap-1.5 shrink-0"
+          aria-label={t('external.open_new_tab')}
+          className="ml-auto lx-btn lx-btn--secondary lx-btn--sm shrink-0"
         >
-          <ExternalLink size={14} />
+          <ExternalLink size={14} aria-hidden />
           <span className="hidden sm:inline">{t('external.open_new_tab')}</span>
         </a>
       </div>
@@ -86,7 +90,11 @@ export default function ExternalFramePage() {
         key={entry.url}
         src={entry.url}
         title={entry.label}
-        className="flex-1 w-full border-0 bg-white"
+        onLoad={() => setLoadedUrl(entry.url)}
+        // An embedded page that sets no background expects the browser's white
+        // canvas, so it gets one — but only once it has loaded. Until then the
+        // frame keeps the shell's surface instead of flashing white in a dark theme.
+        className={`flex-1 w-full border-0 ${loadedUrl === entry.url ? 'bg-white' : 'bg-[var(--lx-surface)]'}`}
         allow="fullscreen; clipboard-read; clipboard-write"
         referrerPolicy="no-referrer-when-downgrade"
       />
