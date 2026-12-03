@@ -123,7 +123,7 @@ export default function ProfileMenu() {
                   closeMenu()
                   openPluginSettings(() => setPluginDialog(true))
                 }}
-                className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated)]/50 transition-colors"
+                className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
               >
                 {(() => {
                   const Icon = pluginTarget.plugin.icon ? getPluginIcon(pluginTarget.plugin.icon) : SlidersHorizontal
@@ -146,7 +146,7 @@ export default function ProfileMenu() {
             <Link
               to="/settings"
               onClick={closeMenu}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated)]/50 transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
             >
               <Settings size={15} />
               Einstellungen
@@ -154,7 +154,7 @@ export default function ProfileMenu() {
             <Link
               to="/users"
               onClick={closeMenu}
-              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated)]/50 transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
             >
               <Users size={15} />
               Benutzer
@@ -162,7 +162,7 @@ export default function ProfileMenu() {
             <button
               type="button"
               onClick={() => setShowPwForm((v) => !v)}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated)]/50 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-lx-elevated/50 transition-colors"
             >
               <KeyRound size={15} />
               Passwort ändern
@@ -212,7 +212,7 @@ export default function ProfileMenu() {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-[var(--lx-elevated)]/50 transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-lx-elevated/50 transition-colors"
             >
               <LogOut size={15} />
               Abmelden

@@ -155,7 +155,7 @@ export default function NotificationBell() {
                 return (
                   <div
                     key={n.id}
-                    className="group flex items-start gap-2.5 px-3 py-2.5 border-b border-[var(--lx-border-soft)] last:border-b-0 hover:bg-[var(--lx-elevated)]/50 transition-colors"
+                    className="group flex items-start gap-2.5 px-3 py-2.5 border-b border-[var(--lx-border-soft)] last:border-b-0 hover:bg-lx-elevated/50 transition-colors"
                   >
                     <Icon
                       size={16}

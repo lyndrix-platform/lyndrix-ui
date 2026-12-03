@@ -14,13 +14,13 @@ import LogModal from '../../../components/LogModal'
 function Pill({ tone, children, title }: { tone: 'up' | 'down' | 'muted' | 'accent' | 'warn'; children: React.ReactNode; title?: string }) {
   const cls =
     tone === 'up'
-      ? 'bg-[var(--lx-state-up)]/10 text-[var(--lx-state-up)]'
+      ? 'bg-lx-state-up/10 text-[var(--lx-state-up)]'
       : tone === 'down'
-        ? 'bg-[var(--lx-state-down)]/10 text-[var(--lx-state-down)]'
+        ? 'bg-lx-state-down/10 text-[var(--lx-state-down)]'
         : tone === 'warn'
-          ? 'bg-[var(--lx-warning)]/10 text-[var(--lx-warning)]'
+          ? 'bg-lx-warning/10 text-[var(--lx-warning)]'
           : tone === 'accent'
-            ? 'bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+            ? 'bg-lx-accent/10 text-[var(--lx-accent)]'
             : 'bg-[var(--lx-elevated)] text-[var(--lx-text-muted)]'
   return (
     <span title={title} className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${cls}`}>

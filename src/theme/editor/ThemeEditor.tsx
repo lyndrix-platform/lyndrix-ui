@@ -589,7 +589,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
                 className={[
                   'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm mb-0.5 transition-colors',
                   on
-                    ? 'bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+                    ? 'bg-lx-accent/10 text-[var(--lx-accent)]'
                     : 'text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated)]',
                 ].join(' ')}
               >
@@ -617,7 +617,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
                 className={[
                   'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors',
                   on
-                    ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+                    ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
                     : 'border-[var(--lx-glass-border)] text-[var(--lx-text-muted)]',
                 ].join(' ')}
               >
@@ -878,7 +878,7 @@ export default function ThemeEditor({ initialBase, initialGroup, onClose }: Them
             </p>
 
             {saved.warnings.length > 0 && (
-              <div className="mb-3 p-2.5 rounded-md bg-[var(--lx-warning)]/10 border border-[var(--lx-warning)]/30">
+              <div className="mb-3 p-2.5 rounded-md bg-lx-warning/10 border border-lx-warning/30">
                 <p className="text-[11px] font-medium text-[var(--lx-warning)] mb-1">
                   {t('editor.save.warnings', {
                     defaultValue: '{{n}} validation warning(s):',

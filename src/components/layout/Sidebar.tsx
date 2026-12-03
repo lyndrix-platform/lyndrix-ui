@@ -35,7 +35,7 @@ function SectionLabel({
 }
 
 const activeItemCls =
-  'rounded-lg bg-[var(--lx-accent)]/10 text-[var(--lx-accent)] font-medium'
+  'rounded-lg bg-lx-accent/10 text-[var(--lx-accent)] font-medium'
 const inactiveItemCls =
   'rounded-lg text-[var(--lx-text-muted)] hover:bg-[var(--lx-elevated)] hover:text-[var(--lx-text)]'
 const baseItemCls =

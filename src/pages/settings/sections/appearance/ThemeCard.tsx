@@ -227,8 +227,8 @@ export default function ThemeCard() {
               className={[
                 'flex-1 text-left px-4 py-3 rounded-lg border transition-colors',
                 active
-                  ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/5'
-                  : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] hover:border-[var(--lx-accent)]/40',
+                  ? 'border-[var(--lx-accent)] bg-lx-accent/5'
+                  : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] hover:border-lx-accent/40',
               ].join(' ')}
             >
               <span className="flex items-center gap-2 text-sm font-medium text-[var(--lx-text)]">
@@ -354,7 +354,7 @@ export default function ThemeCard() {
 
       {/* Inline all-users confirm (shared by Both-select and NiceGUI-select) */}
       {pending && (
-        <div className="mt-4 p-3 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-warning)]/40 text-sm">
+        <div className="mt-4 p-3 rounded-md bg-[var(--lx-elevated)] border border-lx-warning/40 text-sm">
           <p className="text-[var(--lx-text)] mb-2">
             {t('appearance.confirm_all_users', {
               defaultValue: 'Apply "{{id}}" as the server default for all users?',
@@ -444,8 +444,8 @@ function ScopePill({
         disabled
           ? 'border-[var(--lx-border-soft)] text-[var(--lx-text-subtle)] opacity-50 cursor-not-allowed'
           : active
-            ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
-            : 'border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-[var(--lx-accent)]/40',
+            ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
+            : 'border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-lx-accent/40',
       ].join(' ')}
     >
       {children}
@@ -564,7 +564,7 @@ function ManageThemes({
       </div>
 
       {deleteConfirm && (
-        <div className="p-3 rounded-md bg-[var(--lx-elevated)] border border-[var(--lx-state-down)]/30 text-sm">
+        <div className="p-3 rounded-md bg-[var(--lx-elevated)] border border-lx-state-down/30 text-sm">
           <p className="text-[var(--lx-text)] mb-2">
             {t('appearance.confirm_delete', { name: deleteConfirm })}
           </p>

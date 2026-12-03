@@ -16,7 +16,7 @@ export function EnvBadge() {
   return (
     <span
       title={t('common.env_locked_title')}
-      className="inline-flex items-center gap-0.5 text-[10px] text-[var(--lx-warning)] bg-[var(--lx-warning)]/10 px-1.5 py-0.5 rounded"
+      className="inline-flex items-center gap-0.5 text-[10px] text-[var(--lx-warning)] bg-lx-warning/10 px-1.5 py-0.5 rounded"
     >
       <Lock size={9} />
       ENV
@@ -33,11 +33,11 @@ export function EnvHint({ envVar, envValue }: { envVar: string; envValue?: strin
   const { t } = useTranslation('ui')
   return (
     <p className="mt-0.5 text-[10px] flex items-center gap-1.5 flex-wrap">
-      <code className="font-mono bg-[var(--lx-warning)]/10 px-1.5 py-0.5 rounded text-[var(--lx-warning)] text-[9px] leading-none break-all">
+      <code className="font-mono bg-lx-warning/10 px-1.5 py-0.5 rounded text-[var(--lx-warning)] text-[9px] leading-none break-all">
         {envVar}
         {envValue !== undefined ? `="${envValue}"` : ''}
       </code>
-      <span className="text-[var(--lx-warning)]/60">{t('common.env_locked_hint')}</span>
+      <span className="text-lx-warning/60">{t('common.env_locked_hint')}</span>
     </p>
   )
 }
@@ -84,7 +84,7 @@ export function StatusMsg({ ok, msg }: { ok: boolean; msg: string }) {
     <p
       className={`mt-2 text-sm px-3 py-2 rounded-md ${
         ok
-          ? 'text-[var(--lx-state-up)] bg-[var(--lx-state-up)]/10'
+          ? 'text-[var(--lx-state-up)] bg-lx-state-up/10'
           : 'text-[var(--lx-state-down)] bg-[var(--lx-elevated)]'
       }`}
     >

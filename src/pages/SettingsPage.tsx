@@ -71,7 +71,7 @@ export default function SettingsPage() {
       {envLocked.length > 0 && (
         <div
           title={t('settings.env_global_hint')}
-          className="shrink-0 flex items-center gap-1.5 text-[11px] leading-tight text-[var(--lx-warning)] bg-[var(--lx-warning)]/10 border border-[var(--lx-warning)]/20 px-2.5 py-1.5 rounded-md max-w-[280px]"
+          className="shrink-0 flex items-center gap-1.5 text-[11px] leading-tight text-[var(--lx-warning)] bg-lx-warning/10 border border-lx-warning/20 px-2.5 py-1.5 rounded-md max-w-[280px]"
         >
           <Lock size={12} className="shrink-0" />
           <span>{t('settings.env_global_warning', { count: envLocked.length })}</span>

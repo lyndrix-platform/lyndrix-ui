@@ -90,7 +90,7 @@ export default function VaultSetupPage() {
 
         {done ? (
           <div className="flex flex-col gap-3">
-            <div className="p-3 rounded-md bg-[var(--lx-state-up)]/10 border border-[var(--lx-state-up)]/30 text-sm text-[var(--lx-state-up)]">
+            <div className="p-3 rounded-md bg-lx-state-up/10 border border-lx-state-up/30 text-sm text-[var(--lx-state-up)]">
               Vault wurde erfolgreich initialisiert. Warte auf Status-Update…
             </div>
             <div className="flex justify-center pt-2">
@@ -99,7 +99,7 @@ export default function VaultSetupPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="p-3 rounded-md bg-[var(--lx-state-paused)]/10 border border-[var(--lx-state-paused)]/30 text-sm text-[var(--lx-text)]">
+            <div className="p-3 rounded-md bg-lx-state-paused/10 border border-lx-state-paused/30 text-sm text-[var(--lx-text)]">
               <p className="font-medium text-[var(--lx-state-paused)] mb-1">Achtung</p>
               <p className="text-[var(--lx-text-muted)]">
                 Die Vault-Initialisierung generiert die Root-Schlüssel und speichert sie verschlüsselt.

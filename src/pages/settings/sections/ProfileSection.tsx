@@ -329,7 +329,7 @@ export default function ProfileSection(_: {
                       {s.label.replace(/^web-session(\s*·\s*|-)?/, '') || t('profile_section.session_generic')}
                     </span>
                     {isCurrent(s) && (
-                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--lx-state-up)]/15 text-[var(--lx-state-up)]">
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-lx-state-up/15 text-[var(--lx-state-up)]">
                         {t('profile_section.session_current')}
                       </span>
                     )}
@@ -369,7 +369,7 @@ export default function ProfileSection(_: {
         <SectionTitle>{t('profile_section.keys_title')}</SectionTitle>
 
         {createdToken && (
-          <div className="mb-4 p-3 rounded-md bg-[var(--lx-state-up)]/10 border border-[var(--lx-state-up)]/30">
+          <div className="mb-4 p-3 rounded-md bg-lx-state-up/10 border border-lx-state-up/30">
             <p className="text-xs text-[var(--lx-state-up)] mb-1 font-medium">
               {t('profile_section.key_once_visible')}
             </p>

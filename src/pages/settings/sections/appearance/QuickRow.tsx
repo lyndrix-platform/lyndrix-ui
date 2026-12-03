@@ -42,8 +42,8 @@ function Pill({
       className={[
         'flex items-center justify-center gap-2 flex-1 px-3 py-2 rounded-lg border text-sm font-medium transition-colors',
         active
-          ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
-          : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-[var(--lx-accent)]/40',
+          ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
+          : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated)] text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:border-lx-accent/40',
       ].join(' ')}
     >
       {children}

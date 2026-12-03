@@ -41,6 +41,22 @@ function themedFontSize() {
   return scale
 }
 
+/**
+ * A token colour that also takes Tailwind's opacity modifier.
+ *
+ * `--lx-*` colours are whole colours (hex, rgb(), rgba()…), not channel
+ * triplets, so Tailwind's `<alpha-value>` placeholder cannot be used and an
+ * arbitrary `bg-[var(--lx-accent)]/10` generates no CSS at all. With this,
+ * `bg-lx-accent` stays `var(--lx-accent)` and `bg-lx-accent/10` mixes the token
+ * with transparent.
+ */
+function token(name) {
+  return ({ opacityValue }) =>
+    opacityValue === undefined || /^var\(--tw-/.test(opacityValue)
+      ? `var(${name})`
+      : `color-mix(in srgb, var(${name}) calc(${opacityValue} * 100%), transparent)`
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', './.design-sync/previews/**/*.tsx'],
@@ -53,33 +69,35 @@ export default {
       },
       colors: {
         lx: {
-          bg: 'var(--lx-bg)',
-          surface: 'var(--lx-surface)',
-          elevated: 'var(--lx-elevated)',
-          accent: 'var(--lx-accent)',
-          'accent-2': 'var(--lx-accent-2)',
-          'accent-3': 'var(--lx-accent-3)',
-          text: 'var(--lx-text)',
-          'text-muted': 'var(--lx-text-muted)',
-          border: 'var(--lx-border)',
-          'border-soft': 'var(--lx-border-soft)',
+          bg: token('--lx-bg'),
+          surface: token('--lx-surface'),
+          elevated: token('--lx-elevated'),
+          'elevated-glass': token('--lx-elevated-glass'),
+          accent: token('--lx-accent'),
+          'accent-2': token('--lx-accent-2'),
+          'accent-3': token('--lx-accent-3'),
+          text: token('--lx-text'),
+          'text-muted': token('--lx-text-muted'),
+          border: token('--lx-border'),
+          'border-soft': token('--lx-border-soft'),
           // T0 — semantic state extensions + on-accent foreground.
-          'state-up': 'var(--lx-state-up)',
-          'state-down': 'var(--lx-state-down)',
-          'state-paused': 'var(--lx-state-paused)',
-          'state-unknown': 'var(--lx-state-unknown)',
-          'state-success': 'var(--lx-state-success)',
-          'state-marked': 'var(--lx-state-marked)',
-          'on-accent': 'var(--lx-on-accent-text)',
+          'state-up': token('--lx-state-up'),
+          'state-down': token('--lx-state-down'),
+          'state-paused': token('--lx-state-paused'),
+          'state-unknown': token('--lx-state-unknown'),
+          'state-success': token('--lx-state-success'),
+          'state-marked': token('--lx-state-marked'),
+          warning: token('--lx-warning'),
+          'on-accent': token('--lx-on-accent-text'),
           // T0 — categorical 8-hue palette (qualitative data).
-          'chart-1': 'var(--lx-chart-1)',
-          'chart-2': 'var(--lx-chart-2)',
-          'chart-3': 'var(--lx-chart-3)',
-          'chart-4': 'var(--lx-chart-4)',
-          'chart-5': 'var(--lx-chart-5)',
-          'chart-6': 'var(--lx-chart-6)',
-          'chart-7': 'var(--lx-chart-7)',
-          'chart-8': 'var(--lx-chart-8)',
+          'chart-1': token('--lx-chart-1'),
+          'chart-2': token('--lx-chart-2'),
+          'chart-3': token('--lx-chart-3'),
+          'chart-4': token('--lx-chart-4'),
+          'chart-5': token('--lx-chart-5'),
+          'chart-6': token('--lx-chart-6'),
+          'chart-7': token('--lx-chart-7'),
+          'chart-8': token('--lx-chart-8'),
         },
       },
       // Aligned to Tailwind's own default radius scale (the contract's values

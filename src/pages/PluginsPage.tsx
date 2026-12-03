@@ -119,7 +119,7 @@ function IconBtn({
       className={[
         'p-1.5 rounded-md transition-colors disabled:opacity-40',
         variant === 'danger'
-          ? 'text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-[var(--lx-state-down)]/10'
+          ? 'text-[var(--lx-text-muted)] hover:text-[var(--lx-state-down)] hover:bg-lx-state-down/10'
           : 'text-[var(--lx-text-muted)] hover:text-[var(--lx-text)] hover:bg-[var(--lx-elevated-glass)]',
       ].join(' ')}
     >
@@ -248,7 +248,7 @@ function InstallDialog({ initialRepoUrl = '', onClose }: { initialRepoUrl?: stri
                 onClick={() => setRefreshCount((c) => c + 1)}
                 disabled={versionsFetching || repoUrl.length <= 10}
                 title={t('plugins_page.refresh_versions')}
-                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-[var(--lx-accent)]/40 transition-colors disabled:opacity-40 shrink-0"
+                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-lx-accent/40 transition-colors disabled:opacity-40 shrink-0"
               >
                 <RefreshCw size={13} className={versionsFetching ? 'animate-spin' : ''} />
               </button>
@@ -360,7 +360,7 @@ function UpgradeDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => 
                 onClick={() => setRefreshCount((c) => c + 1)}
                 disabled={versionsFetching}
                 title={t('plugins_page.refresh_versions')}
-                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-[var(--lx-accent)]/40 transition-colors disabled:opacity-40 shrink-0"
+                className="px-2 rounded-md border border-[var(--lx-border-soft)] text-[var(--lx-text-muted)] hover:text-[var(--lx-accent)] hover:border-lx-accent/40 transition-colors disabled:opacity-40 shrink-0"
               >
                 <RefreshCw size={13} className={versionsFetching ? 'animate-spin' : ''} />
               </button>
@@ -679,7 +679,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
               </span>
               {plugin.update_available && plugin.latest_version && (
                 <span
-                  className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--lx-accent)]/15 text-[var(--lx-accent)]"
+                  className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium bg-lx-accent/15 text-[var(--lx-accent)]"
                   title={t('plugins_page.update_available_tip', { version: plugin.latest_version })}
                 >
                   {t('plugins_page.update_available', { version: plugin.latest_version })}
@@ -700,7 +700,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
               </p>
             )}
             {showError && plugin.error_message && (
-              <div className="mt-2 p-2 rounded-md bg-[var(--lx-state-down)]/10 border border-[var(--lx-state-down)]/20">
+              <div className="mt-2 p-2 rounded-md bg-lx-state-down/10 border border-lx-state-down/20">
                 <p className="text-[11px] text-[var(--lx-state-down)] font-mono break-all leading-relaxed">
                   {plugin.error_message}
                 </p>
@@ -754,7 +754,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
 
         {/* Logs — available for EVERY module type (core rows included) */}
         {!isPlugin && plugin.log_source && (
-          <div className="flex items-center justify-end px-4 py-2 border-t border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)]/40">
+          <div className="flex items-center justify-end px-4 py-2 border-t border-[var(--lx-border-soft)] bg-lx-elevated-glass/40">
             <IconBtn onClick={() => setShowLogs(true)} title={t('plugins_page.logs_btn')}>
               <ScrollText size={14} />
             </IconBtn>
@@ -763,7 +763,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
 
         {/* Action bar — only for user-managed plugins */}
         {isPlugin && (
-          <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)]/40">
+          <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--lx-border-soft)] bg-lx-elevated-glass/40">
             <div className="flex items-center gap-2">
               <ToggleSwitch
                 checked={plugin.is_active}
@@ -1073,12 +1073,12 @@ function MarketplaceTab() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)]/40">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--lx-border-soft)] bg-lx-elevated-glass/40">
                     {isInstalled && installedEntry ? (
                       <span className="inline-flex items-center gap-1.5 text-xs text-[var(--lx-state-up)]">
                         <Check size={12} />
                         <span>{t('plugins_page.installed_badge')}</span>
-                        <span className="font-mono px-1.5 py-0.5 rounded bg-[var(--lx-state-up)]/10">
+                        <span className="font-mono px-1.5 py-0.5 rounded bg-lx-state-up/10">
                           v{installedEntry.version}
                         </span>
                       </span>
@@ -1128,7 +1128,7 @@ function MarketplaceTab() {
                     </p>
                   </div>
                   {repo.has_token && (
-                    <span className="text-[10px] text-[var(--lx-accent)] px-1.5 py-0.5 rounded border border-[var(--lx-accent)]/30 shrink-0">
+                    <span className="text-[10px] text-[var(--lx-accent)] px-1.5 py-0.5 rounded border border-lx-accent/30 shrink-0">
                       Token
                     </span>
                   )}

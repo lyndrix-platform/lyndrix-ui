@@ -81,7 +81,7 @@ export default function PanelLauncher() {
                       setOpen(false)
                     }}
                     title={isOpen ? t('panels.close') : t('panels.open')}
-                    className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm hover:bg-[var(--lx-elevated)]/50 transition-colors"
+                    className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-sm hover:bg-lx-elevated/50 transition-colors"
                   >
                     <Icon
                       size={15}

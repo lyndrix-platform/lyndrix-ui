@@ -135,7 +135,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-[var(--lx-state-down)] bg-[var(--lx-state-down)]/10 border border-[var(--lx-state-down)]/20 px-3 py-2 rounded-md">
+            <p className="text-sm text-[var(--lx-state-down)] bg-lx-state-down/10 border border-lx-state-down/20 px-3 py-2 rounded-md">
               {error}
             </p>
           )}

@@ -228,7 +228,7 @@ function EndpointRow({
               onClick={() => toggleProvider(p.provider_id)}
               className={`px-2 py-0.5 text-[11px] rounded border transition-colors disabled:opacity-50 ${
                 on
-                  ? 'border-[var(--lx-accent)] bg-[var(--lx-accent)]/10 text-[var(--lx-accent)]'
+                  ? 'border-[var(--lx-accent)] bg-lx-accent/10 text-[var(--lx-accent)]'
                   : 'border-[var(--lx-border-soft)] bg-[var(--lx-elevated-glass)] text-[var(--lx-text-muted)]'
               }`}
             >
