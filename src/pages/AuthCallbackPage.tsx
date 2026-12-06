@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiFetch, setToken } from '../lib/api'
 import { preferencesClient } from '../lib/preferences'
+import { isSafeRoute } from '../lib/homeRoute'
 
 interface ExchangeResponse {
   token: string
@@ -25,7 +26,8 @@ export default function AuthCallbackPage() {
     if (fired.current) return
     fired.current = true
     const code = params.get('code') ?? ''
-    const next = params.get('next') ?? '/dashboard'
+    // `/` lets the root redirect pick the user's start page.
+    const next = params.get('next') ?? '/'
     if (!code) {
       navigate('/login', { replace: true })
       return
@@ -39,7 +41,7 @@ export default function AuthCallbackPage() {
         setToken(data.token)
         // Pull account-scoped preferences immediately (theme layer etc.).
         void preferencesClient.getPreferences(true)
-        navigate(next.startsWith('/') ? next : '/dashboard', { replace: true })
+        navigate(isSafeRoute(next) ? next : '/', { replace: true })
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : String(e))

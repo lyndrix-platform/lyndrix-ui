@@ -10,6 +10,7 @@
     "build": "tsc -b && vite build",
     "build:lib": "vite build --config vite.lib.config.ts && tsc --project tsconfig.lib.json && tailwindcss -i ./src/index.css -o ./dist/lyndrix.css --minify",
     "lint": "eslint .",
+    "test": "node scripts/run-tests.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

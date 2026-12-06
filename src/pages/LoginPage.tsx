@@ -14,8 +14,9 @@ interface AuthProviderInfo {
 }
 
 /** Kick off the SSO flow: the core validates our origin against its CORS
- *  allowlist, binds PKCE+state to this flow and redirects to the IdP. */
-function startSso(next = '/dashboard') {
+ *  allowlist, binds PKCE+state to this flow and redirects to the IdP. `next` is
+ *  `/` so the root redirect picks the user's start page after sign-in. */
+function startSso(next = '/') {
   const cb = `${window.location.origin}/auth/callback`
   window.location.href = `/api/auth/oidc/start?redirect_uri=${encodeURIComponent(cb)}&next=${encodeURIComponent(next)}`
 }

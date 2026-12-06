@@ -6,6 +6,7 @@ import { apiFetch } from '../../lib/api'
 import { useAccess, can, pluginVisible } from '../../lib/access'
 import { getPluginIcon } from '../../lib/icons'
 import { groupNavEntries, navEntryPath, useNavEntries } from '../../lib/nav'
+import { useHomeRoute } from '../../lib/useHomeRoute'
 import { useAppTitle } from '../../lib/useAppTitle'
 import { isFaultStatus, isPluginUp } from '../../lib/pluginStatus'
 import LyndrixLogo from '../LyndrixLogo'
@@ -361,6 +362,9 @@ export default function Sidebar({
   // the caller may not see and admin nav items are hidden (the API enforces
   // regardless; this is display hygiene).
   const { data: access } = useAccess()
+  // The logo goes to the user's start page; the "Dashboard" entry below names
+  // the built-in dashboard and keeps pointing at it.
+  const home = useHomeRoute()
 
   const allModules = plugins ?? []
   // A plugin earns a sidebar entry only with a route it marked sidebar_visible —
@@ -392,7 +396,7 @@ export default function Sidebar({
       {/* Logo */}
       <div className="px-4 py-[18px] border-b border-[var(--lx-border-soft)] shrink-0 lx-safe-top lx-safe-x [--lx-safe-top-base:18px] [--lx-safe-x-base:1rem]">
         <Link
-          to="/dashboard"
+          to={home.route}
           onClick={onClose}
           className={[
             'flex items-center gap-2.5 font-semibold tracking-tight',

@@ -57,6 +57,11 @@ export interface PluginOut {
   placement?: string
   /** Floating shell windows the plugin declares (core API ≥ 1.11). */
   panels?: PluginPanelOut[]
+  /** Plugin type (app, connector, card, dashboard, notifier, service, theme).
+   *  Absent on older cores; absent or unknown means `app`. */
+  kind?: string
+  /** Free-form labels the plugin declares. Absent on older cores. */
+  tags?: string[]
 }
 
 /** A floating, per-user pinnable window a plugin declares in its manifest
@@ -350,7 +355,10 @@ export interface MarketplacePlugin {
   version?: string
   versions?: string[]
   author?: string
+  /** Same vocabulary as PluginOut.kind; absent or unknown means `app`. */
+  kind?: string
   tags?: string[]
+  /** Raw repository topics. Superseded by `tags` — not shown when `tags` is present. */
   topics?: string[]
   stars?: number
   archived?: boolean

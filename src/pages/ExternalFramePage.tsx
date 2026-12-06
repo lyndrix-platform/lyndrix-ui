@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'lucide-react'
 import { getPluginIcon } from '../lib/icons'
 import { safePluginId, useNavEntries } from '../lib/nav'
+import { useHomeRoute } from '../lib/useHomeRoute'
 
 /**
  * Embedded page for a plugin-registered sidebar entry (core API ≥ 1.9):
@@ -15,6 +16,7 @@ export default function ExternalFramePage() {
   const { t } = useTranslation('ui')
   const { pluginId, entryId } = useParams<{ pluginId: string; entryId: string }>()
   const { data: entries, isPending } = useNavEntries()
+  const home = useHomeRoute()
   // URL whose document has finished loading (see the iframe below).
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
 
@@ -35,8 +37,8 @@ export default function ExternalFramePage() {
     return (
       <div className="max-w-3xl mx-auto px-6 py-10 flex flex-col items-center gap-3 text-center">
         <p className="text-sm text-[var(--lx-text-muted)]">{t('external.not_found')}</p>
-        <Link to="/dashboard" className="lx-btn lx-btn--secondary lx-btn--sm">
-          {t('nav.dashboard')}
+        <Link to={home.route} className="lx-btn lx-btn--secondary lx-btn--sm">
+          {t('nav.start_page', { defaultValue: 'Startseite' })}
         </Link>
       </div>
     )

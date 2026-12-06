@@ -1,5 +1,5 @@
-import { useId, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useId, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { RefreshCw, ArrowUpCircle, Trash2, Check, Package, Plus, Settings, ChevronDown, Activity, ScrollText } from 'lucide-react'
@@ -16,6 +16,24 @@ import { pluginStatusLabel, pluginStatusTone, STATUS_TONE_COLOR } from '../lib/p
 import type { PluginOut, MarketplacePlugin } from '../lib/types'
 import PluginSettingsModal from '../components/PluginSettingsModal'
 import PluginOperationsBar from '../components/PluginOperationsBar'
+import { FilteredEmpty, KindBadge, PluginFilterBar, TagChips } from '../components/PluginFilters'
+import { kindDescription, kindLabel } from '../lib/pluginKinds'
+import {
+  NO_FILTERS,
+  applyFilters,
+  groupByKind,
+  kindCounts,
+  parseFilters,
+  writeFilters,
+  type PluginFilters,
+} from '../lib/pluginFilters'
+
+/** Filter state of the page (lives in the URL) as handed to both tabs. */
+interface FilterControls {
+  filters: PluginFilters
+  update: (patch: Partial<PluginFilters>, opts?: { replace?: boolean }) => void
+  clear: () => void
+}
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 
@@ -455,7 +473,7 @@ function HealthDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => v
 
 // ─── Plugin card ──────────────────────────────────────────────────────────────
 
-function PluginCard({ plugin }: { plugin: PluginOut }) {
+function PluginCard({ plugin, activeTag, onTag }: { plugin: PluginOut; activeTag: string | null; onTag: (tag: string | null) => void }) {
   const { t } = useTranslation('ui')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -570,6 +588,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
               <span className="text-xs text-[var(--lx-text-muted)] font-mono shrink-0">
                 v{plugin.version}
               </span>
+              <KindBadge kind={plugin.kind} />
               {plugin.update_available && plugin.latest_version && (
                 <span
                   className="shrink-0 px-1.5 py-0.5 rounded text-3xs font-medium bg-lx-accent/15 text-[var(--lx-accent)]"
@@ -587,6 +606,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
                 {plugin.description}
               </p>
             )}
+            <TagChips tags={plugin.tags} activeTag={activeTag} onSelect={onTag} />
             {actionMutation.isError && (
               <p className="text-xs text-[var(--lx-state-down)] mt-1">
                 {actionMutation.error instanceof Error ? actionMutation.error.message : t('plugins_page.action_failed')}
@@ -739,7 +759,7 @@ function PluginCard({ plugin }: { plugin: PluginOut }) {
 
 // ─── Installed tab ────────────────────────────────────────────────────────────
 
-function InstalledTab() {
+function InstalledTab({ filters, update, clear }: FilterControls) {
   const { t } = useTranslation('ui')
   const [showInstall, setShowInstall] = useState(false)
 
@@ -762,17 +782,43 @@ function InstalledTab() {
     )
   }
 
-  const coreModules = (plugins ?? []).filter((p) => p.type !== 'PLUGIN')
-  const pluginModules = (plugins ?? []).filter((p) => p.type === 'PLUGIN')
+  const all = plugins ?? []
+  const allPlugins = all.filter((p) => p.type === 'PLUGIN')
+  // Kind is a plugin concept: the kind filter and the kind counts look at the
+  // plugins only. Core modules answer to search and tag, and drop out while a
+  // kind is selected.
+  const pluginModules = applyFilters(allPlugins, filters)
+  const coreModules = filters.kind === null ? applyFilters(all.filter((p) => p.type !== 'PLUGIN'), filters) : []
+  const shownCount = pluginModules.length + coreModules.length
+  const totalPlugins = allPlugins.length
+  // Group by kind only when it tells something: not while one kind is selected
+  // (the list is that kind already) and not when every plugin is an app.
+  const groups = groupByKind(pluginModules)
+  const showGroupHeadings = filters.kind === null && groups.some((g) => g.kind !== 'app')
+  const setTag = (tag: string | null) => update({ tag })
+
+  const renderCard = (p: PluginOut) => <PluginCard key={p.id} plugin={p} activeTag={filters.tag} onTag={setTag} />
 
   return (
     <>
       {showInstall && <InstallDialog onClose={() => setShowInstall(false)} />}
 
       <div className="flex flex-col gap-6">
+        {all.length > 0 && (
+          <PluginFilterBar
+            filters={filters}
+            onChange={update}
+            onClear={clear}
+            kinds={kindCounts(allPlugins)}
+            kindTotal={allPlugins.length}
+            total={all.length}
+            shown={shownCount}
+          />
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-[var(--lx-text-muted)]">
-            {t('plugins_page.installed_count', { count: pluginModules.length })}
+            {t('plugins_page.installed_count', { count: totalPlugins })}
           </span>
           <button type="button" onClick={() => setShowInstall(true)} className="lx-btn lx-btn--primary lx-btn--sm">
             <Plus size={14} aria-hidden />
@@ -780,16 +826,32 @@ function InstalledTab() {
           </button>
         </div>
 
-        {pluginModules.length > 0 && (
+        {pluginModules.length > 0 && !showGroupHeadings && (
           <section>
             <h2 className="lx-eyebrow mb-3">
               {t('plugins_page.section_plugins')}
             </h2>
-            <div className="flex flex-col gap-2">
-              {pluginModules.map((p) => (
-                <PluginCard key={p.id} plugin={p} />
-              ))}
-            </div>
+            <div className="flex flex-col gap-2">{pluginModules.map(renderCard)}</div>
+          </section>
+        )}
+
+        {pluginModules.length > 0 && showGroupHeadings && (
+          <section className="flex flex-col gap-5">
+            <h2 className="lx-eyebrow -mb-2">
+              {t('plugins_page.section_plugins')}
+            </h2>
+            {groups.map((g) => (
+              <div key={g.kind} role="group" aria-labelledby={`kind-heading-${g.kind}`}>
+                <h3 id={`kind-heading-${g.kind}`} className="flex items-baseline gap-2 mb-2">
+                  <span className="text-sm font-semibold text-[var(--lx-text)]">{kindLabel(t, g.kind)}</span>
+                  <span className="font-mono text-2xs text-[var(--lx-text-muted)]">{g.items.length}</span>
+                  <span className="text-xs font-normal text-[var(--lx-text-muted)] truncate">
+                    {kindDescription(t, g.kind)}
+                  </span>
+                </h3>
+                <div className="flex flex-col gap-2">{g.items.map(renderCard)}</div>
+              </div>
+            ))}
           </section>
         )}
 
@@ -798,15 +860,13 @@ function InstalledTab() {
             <h2 className="lx-eyebrow mb-3">
               {t('plugins_page.section_core')}
             </h2>
-            <div className="flex flex-col gap-2">
-              {coreModules.map((p) => (
-                <PluginCard key={p.id} plugin={p} />
-              ))}
-            </div>
+            <div className="flex flex-col gap-2">{coreModules.map(renderCard)}</div>
           </section>
         )}
 
-        {(plugins ?? []).length === 0 && (
+        {all.length > 0 && shownCount === 0 && <FilteredEmpty onClear={clear} />}
+
+        {all.length === 0 && (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
             <Package size={32} className="text-[var(--lx-text-muted)] opacity-60" aria-hidden />
             <p className="text-sm text-[var(--lx-text-muted)]">
@@ -833,7 +893,7 @@ interface CustomRepo {
   has_token?: boolean
 }
 
-function MarketplaceTab() {
+function MarketplaceTab({ filters, update, clear }: FilterControls) {
   const { t } = useTranslation('ui')
   const queryClient = useQueryClient()
   const [installPlugin, setInstallPlugin] = useState<MarketplacePlugin | null>(null)
@@ -888,6 +948,8 @@ function MarketplaceTab() {
     onSettled: () => setRepoToRemove(null),
   })
 
+  const filteredMarketplace = applyFilters(marketplace ?? [], filters)
+
   const installedByUrl = new Map(
     (installedPlugins ?? [])
       .filter((p) => p.repo_url)
@@ -941,8 +1003,26 @@ function MarketplaceTab() {
         )}
 
         {marketplace && marketplace.length > 0 && (
+          <div className="mb-5">
+            <PluginFilterBar
+              filters={filters}
+              onChange={update}
+              onClear={clear}
+              kinds={kindCounts(marketplace)}
+              kindTotal={marketplace.length}
+              total={marketplace.length}
+              shown={filteredMarketplace.length}
+            />
+          </div>
+        )}
+
+        {marketplace && marketplace.length > 0 && filteredMarketplace.length === 0 && (
+          <FilteredEmpty onClear={clear} />
+        )}
+
+        {marketplace && filteredMarketplace.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {marketplace.map((mp) => {
+            {filteredMarketplace.map((mp) => {
               const Icon = getPluginIcon(mp.icon)
               const installedEntry = installedByUrl.get(mp.repo_url)
               const isInstalled = !!installedEntry
@@ -970,6 +1050,7 @@ function MarketplaceTab() {
                             v{mp.version}
                           </span>
                         )}
+                        <KindBadge kind={mp.kind} />
                       </div>
                       {mp.author && (
                         <p className="text-2xs text-[var(--lx-text-muted)] mt-0.5">
@@ -981,18 +1062,7 @@ function MarketplaceTab() {
                           {mp.description}
                         </p>
                       )}
-                      {mp.tags && mp.tags.length > 0 && (
-                        <div className="flex gap-1 mt-2 flex-wrap">
-                          {mp.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="text-3xs px-1.5 py-0.5 rounded-full bg-[var(--lx-elevated-glass)] text-[var(--lx-text-muted)]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <TagChips tags={mp.tags} activeTag={filters.tag} onSelect={(tag) => update({ tag })} />
                     </div>
                   </div>
 
@@ -1176,7 +1246,24 @@ function UpdateAllButton() {
 
 export default function PluginsPage() {
   const { t } = useTranslation('ui')
-  const [tab, setTab] = useState('installed')
+  // Tab and filters live in the query string (?tab=…&kind=…&tag=…&q=…): a
+  // filtered view can be linked, survives a reload, and back/forward step
+  // through it. Typing replaces the entry instead of piling up history.
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'marketplace' ? 'marketplace' : 'installed'
+  const filters = useMemo(() => parseFilters(params), [params])
+
+  const update = useCallback(
+    (patch: Partial<PluginFilters>, opts?: { replace?: boolean }) => {
+      setParams((prev) => writeFilters(prev, { ...parseFilters(prev), ...patch }), { replace: !!opts?.replace })
+    },
+    [setParams],
+  )
+  const clear = useCallback(() => {
+    setParams((prev) => writeFilters(prev, NO_FILTERS))
+  }, [setParams])
+  // The tabs list different things (kinds, tags): a filter does not carry over.
+  const changeTab = (id: string) => setParams(id === 'marketplace' ? { tab: id } : {})
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
@@ -1195,13 +1282,13 @@ export default function PluginsPage() {
           { id: 'marketplace', label: t('plugins_page.tab_marketplace') },
         ]}
         active={tab}
-        onChange={setTab}
+        onChange={changeTab}
         label={t('plugins_page.page_title')}
         className="mb-6"
       />
 
-      {tab === 'installed' && <InstalledTab />}
-      {tab === 'marketplace' && <MarketplaceTab />}
+      {tab === 'installed' && <InstalledTab filters={filters} update={update} clear={clear} />}
+      {tab === 'marketplace' && <MarketplaceTab filters={filters} update={update} clear={clear} />}
     </div>
   )
 }

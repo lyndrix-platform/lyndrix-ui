@@ -20,6 +20,8 @@ export interface AccessView {
   is_superadmin: boolean
   permissions: string[]
   plugins: Record<string, PluginAccess>
+  /** System-wide start page (see lib/homeRoute.ts). Absent on older cores. */
+  home_route?: string
 }
 
 export function getAccess(): Promise<AccessView> {
