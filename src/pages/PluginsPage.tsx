@@ -791,6 +791,7 @@ function InstalledTab({ filters, update, clear }: FilterControls) {
   const coreModules = filters.kind === null ? applyFilters(all.filter((p) => p.type !== 'PLUGIN'), filters) : []
   const shownCount = pluginModules.length + coreModules.length
   const totalPlugins = allPlugins.length
+  const filtersActive = filters.kind !== null || filters.tag !== null || filters.q.trim() !== ''
   // Group by kind only when it tells something: not while one kind is selected
   // (the list is that kind already) and not when every plugin is an app.
   const groups = groupByKind(pluginModules)
@@ -815,14 +816,16 @@ function InstalledTab({ filters, update, clear }: FilterControls) {
             onClear={clear}
             kinds={kindCounts(allPlugins)}
             kindTotal={allPlugins.length}
-            total={all.length}
+            // A kind filter looks at plugins only; search and tag also cover core modules.
+            total={filters.kind !== null ? totalPlugins : all.length}
             shown={shownCount}
           />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* While a filter is on, the result line above is the count that matters. */}
           <span className="text-xs text-[var(--lx-text-muted)]">
-            {t('plugins_page.installed_count', { count: totalPlugins })}
+            {filtersActive ? '' : t('plugins_page.installed_count', { count: totalPlugins })}
           </span>
           <button type="button" onClick={() => setShowInstall(true)} className="lx-btn lx-btn--primary lx-btn--sm">
             <Plus size={14} aria-hidden />

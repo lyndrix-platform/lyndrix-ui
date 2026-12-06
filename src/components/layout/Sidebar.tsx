@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Cpu, ExternalLink, LayoutDashboard, Puzzle, Settings, Users } from 'lucide-react'
@@ -6,6 +6,7 @@ import { apiFetch } from '../../lib/api'
 import { useAccess, can, pluginVisible } from '../../lib/access'
 import { getPluginIcon } from '../../lib/icons'
 import { groupNavEntries, navEntryPath, useNavEntries } from '../../lib/nav'
+import { targetIsCurrent } from '../../lib/navMatch'
 import { useHomeRoute } from '../../lib/useHomeRoute'
 import { useAppTitle } from '../../lib/useAppTitle'
 import { isFaultStatus, isPluginUp } from '../../lib/pluginStatus'
@@ -172,6 +173,7 @@ function NavEntryItem({
   const title = entry.description && !collapsed ? `${entry.label} — ${entry.description}` : entry.label
   // route = a path inside the shell (API 1.10), iframe = the embedded page.
   const to = entry.open_mode === 'route' ? entry.url : navEntryPath(entry)
+  const location = useLocation()
 
   if (entry.open_mode === 'new_tab') {
     return (
@@ -188,6 +190,25 @@ function NavEntryItem({
         {!collapsed && <span className="flex-1 truncate">{entry.label}</span>}
         {!collapsed && <ExternalLink size={12} className="opacity-60 shrink-0" aria-hidden />}
       </a>
+    )
+  }
+
+  // Entries of one plugin may share a path and differ only in the query (one
+  // dashboard each). NavLink compares the path alone and would mark them all.
+  if (to.includes('?')) {
+    const current = targetIsCurrent(to, location.pathname, location.search)
+    return (
+      <Link
+        to={to}
+        onClick={onClose}
+        title={title}
+        aria-label={collapsed ? entry.label : undefined}
+        aria-current={current ? 'page' : undefined}
+        className={[baseItemCls, collapsed ? 'justify-center' : '', current ? activeItemCls : inactiveItemCls].join(' ')}
+      >
+        <Icon size={16} className="shrink-0" aria-hidden />
+        {!collapsed && <span className="truncate">{entry.label}</span>}
+      </Link>
     )
   }
 
