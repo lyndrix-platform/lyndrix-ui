@@ -473,7 +473,7 @@ function HealthDialog({ plugin, onClose }: { plugin: PluginOut; onClose: () => v
 
 // ─── Plugin card ──────────────────────────────────────────────────────────────
 
-function PluginCard({ plugin, activeTag, onTag }: { plugin: PluginOut; activeTag: string | null; onTag: (tag: string | null) => void }) {
+function PluginCard({ plugin, activeTag, onTag, showKind = true }: { plugin: PluginOut; activeTag: string | null; onTag: (tag: string | null) => void; showKind?: boolean }) {
   const { t } = useTranslation('ui')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -588,7 +588,7 @@ function PluginCard({ plugin, activeTag, onTag }: { plugin: PluginOut; activeTag
               <span className="text-xs text-[var(--lx-text-muted)] font-mono shrink-0">
                 v{plugin.version}
               </span>
-              <KindBadge kind={plugin.kind} />
+              {showKind && <KindBadge kind={plugin.kind} />}
               {plugin.update_available && plugin.latest_version && (
                 <span
                   className="shrink-0 px-1.5 py-0.5 rounded text-3xs font-medium bg-lx-accent/15 text-[var(--lx-accent)]"
@@ -797,7 +797,11 @@ function InstalledTab({ filters, update, clear }: FilterControls) {
   const showGroupHeadings = filters.kind === null && groups.some((g) => g.kind !== 'app')
   const setTag = (tag: string | null) => update({ tag })
 
-  const renderCard = (p: PluginOut) => <PluginCard key={p.id} plugin={p} activeTag={filters.tag} onTag={setTag} />
+  // The badge repeats what a kind heading or an active kind filter already says.
+  const showKind = !showGroupHeadings && filters.kind === null
+  const renderCard = (p: PluginOut) => (
+    <PluginCard key={p.id} plugin={p} activeTag={filters.tag} onTag={setTag} showKind={showKind} />
+  )
 
   return (
     <>

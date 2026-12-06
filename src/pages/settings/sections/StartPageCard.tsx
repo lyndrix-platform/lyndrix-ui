@@ -53,7 +53,7 @@ export default function StartPageCard() {
     systemHome && isRouteOpenable(systemHome, ctx) ? systemHome : DEFAULT_HOME_ROUTE
   const systemLabel = t('profile_section.start_page_system', {
     target: labelFor(systemTarget),
-    defaultValue: 'Systemstandard ({{target}})',
+    defaultValue: 'Systemstandard: {{target}}',
   })
 
   // A stored page that is gone or no longer permitted stays visible (and
