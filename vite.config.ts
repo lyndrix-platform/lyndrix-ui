@@ -1,5 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
+// The shell's version as shown under Settings > Info: read from package.json, which
+// is also what the release workflow tags and publishes.
+const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version
 
 // API_PROXY_TARGET is set in docker/.env.dev when running in the container.
 // In local dev (npm run dev) it defaults to the lyndrix-core dev server.
@@ -10,6 +15,7 @@ const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8081'
 export default defineConfig(() => ({
   base: process.env.VITE_BASE ?? '/',
   define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [react()],

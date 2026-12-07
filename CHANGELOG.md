@@ -5,6 +5,14 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.10.1]
+
+### Fixed
+
+- **Settings › Info:** "UI Shell" showed 1.4.3 on every release since then. The
+  version was a constant in the source that no release updated; the build now
+  takes it from `package.json`, the same value the release is tagged with.
+
 ## [1.10.0]
 
 Plugin kinds and tags in the plugin manager, and a configurable start page. Both
