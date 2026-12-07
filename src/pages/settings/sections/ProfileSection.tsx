@@ -7,6 +7,7 @@ import { toast } from '../../../lib/toast'
 import { preferencesClient } from '../../../lib/preferences'
 import type { ApiKeyOut, UserOut } from '../../../lib/types'
 import { Card, Field, SectionTitle, SaveButton, StatusMsg, inputCls } from '../shared'
+import StartPageCard from './StartPageCard'
 
 interface SubscribableEndpoint {
   plugin_id: string
@@ -299,6 +300,9 @@ export default function ProfileSection(_: {
         {profileStatus && <StatusMsg ok={profileStatus.ok} msg={profileStatus.msg} />}
         <SaveButton onClick={() => profileMut.mutate()} loading={profileMut.isPending} />
       </Card>
+
+      {/* ── Start page ── */}
+      <StartPageCard />
 
       {/* ── Password ── */}
       <Card>

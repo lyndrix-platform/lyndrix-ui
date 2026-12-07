@@ -10,6 +10,7 @@ import { toast } from './lib/toast'
 import { bootstrapI18n } from './lib/i18n'
 import { useTheme } from './theme/ThemeProvider'
 import { useAppTitle } from './lib/useAppTitle'
+import HomeRedirect from './components/HomeRedirect'
 import { invalidatePluginModule } from './lib/usePluginModules'
 import { bumpPluginInvalidation, usePluginInvalidations } from './lib/pluginInvalidation'
 import { invalidatePluginRouteCache } from './components/PluginRoute'
@@ -80,7 +81,9 @@ function RootRedirect() {
   if (vaultStatus?.ui_state === 'needs_init') return <Navigate to="/vault-setup" replace />
   if (vaultStatus?.ui_state === 'needs_unseal') return <Navigate to="/vault-unseal" replace />
   if (!isLoggedIn()) return <Navigate to="/login" replace />
-  return <Navigate to="/dashboard" replace />
+  // The user's start page (preference → system default → /dashboard); waits for
+  // it instead of flashing /dashboard first.
+  return <HomeRedirect fresh />
 }
 
 // ─── Auth wrappers ────────────────────────────────────────────────────────────
@@ -91,9 +94,10 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 /** Server-derived permission gate (Identity 2.0). Renders nothing while the
- *  access view loads (avoids a redirect flash), bounces to /dashboard when
- *  the caller lacks the permission. Enforcement stays backend-side — this
- *  only prevents rendering pages the API would 403 anyway. */
+ *  access view loads (avoids a redirect flash), bounces to the start page
+ *  (never back to where it came from) when the caller lacks the permission.
+ *  Enforcement stays backend-side — this only prevents rendering pages the
+ *  API would 403 anyway. */
 function RequirePermission({
   perm,
   children,
@@ -103,7 +107,7 @@ function RequirePermission({
 }) {
   const { data: access, isLoading } = useAccess()
   if (isLoading) return null
-  if (!can(access, perm)) return <Navigate to="/dashboard" replace />
+  if (!can(access, perm)) return <HomeRedirect bounce />
   return <>{children}</>
 }
 
@@ -119,7 +123,7 @@ function RequirePluginRoute({
 }) {
   const { data: access, isLoading } = useAccess()
   if (isLoading) return null
-  if (!routeAllowed(access, pluginId, path)) return <Navigate to="/dashboard" replace />
+  if (!routeAllowed(access, pluginId, path)) return <HomeRedirect bounce />
   return <>{children}</>
 }
 
@@ -298,7 +302,7 @@ export default function App() {
               </div>
             </AuthShell>
           ) : (
-            <Navigate to="/dashboard" replace />
+            <HomeRedirect bounce />
           )
         }
       />
