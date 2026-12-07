@@ -5,6 +5,46 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.10.0]
+
+Plugin kinds and tags in the plugin manager, and a configurable start page. Both
+build on Lyndrix core 1.13.0 (plugin API 1.15.0) and stay compatible with older
+cores: without the new fields the plugin manager looks as before and the start
+page stays `/dashboard`.
+
+### Added
+
+- **Plugin manager:** installed plugins and marketplace entries show their kind
+  (app, connector, card, dashboard, notifier, service, theme) and their tags.
+  Both tabs can be filtered by kind, tag and free text; the filters live in the
+  URL (`?tab=&kind=&tag=&q=`), so a filtered view can be linked. Installed
+  plugins are grouped by kind when more than one kind is present.
+- **Start page:** after login, and wherever the shell goes "home", it opens the
+  user's own choice (preference `home.route`), else the system default
+  (`home_route` of `GET /api/me/access`, set with the core setting `HOME_ROUTE`),
+  else the built-in dashboard. A target is only used if it is a same-origin path
+  to a page the shell serves and the user may open; a disabled plugin or a
+  revoked permission falls back to `/dashboard`.
+- **Settings › Profile:** a "Start page" card to pick the system default, the
+  built-in dashboard, or any plugin page the user may open.
+- **Sidebar:** navigation entries that point to the same page with different
+  query strings (for example `?dashboard=<id>`) are marked active one at a time.
+- **Tests:** `npm test` runs unit tests for the start-page resolver, the plugin
+  filters and the navigation matching.
+
+### Changed
+
+- **Login:** the SSO callback and the login page return to the start page
+  instead of always `/dashboard`. A `next` target is only followed if it is a
+  same-origin path.
+- **Sidebar logo and permission bounces** lead to the start page. A bounce from
+  the start page itself goes to `/dashboard`, so it cannot loop.
+
+### Notes
+
+- The texts for these features ship with core 1.13.0. On an older core the shell
+  falls back to built-in German texts for them.
+
 ## [1.9.0]
 
 A design and accessibility pass over the whole shell. Nothing was removed from the
