@@ -1188,7 +1188,9 @@ function MarketplaceTab({ filters, update, clear }: FilterControls) {
 
 /** Which plugins the platform installs by itself (formerly Settings → Plugins). */
 function ConfigTab() {
-  const { config, envLocked, editableSettings } = useSystemConfig()
+  const { config, envLocked, editableSettings, isPending, isError, error } = useSystemConfig()
+  if (isPending) return <LoadingBlock />
+  if (isError) return <ErrorBlock error={error} />
   return <PluginsConfigSection config={config} envLocked={envLocked} editableSettings={editableSettings} />
 }
 

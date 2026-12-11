@@ -52,29 +52,35 @@ export function SettingsAttention({
   errors,
   loading,
   failed,
+  updatesLoading,
+  updatesFailed,
 }: {
   repairs: number
   updates: number
   /** Repairs of severity "error" — they colour the badge red. */
   errors: number
+  /** For repairs, which draw on more sources than the updates. */
   loading: boolean
   failed: boolean
+  updatesLoading: boolean
+  updatesFailed: boolean
 }) {
   const { t } = useTranslation('ui')
-  const unknown = failed
-    ? t('settings.state_unknown', { defaultValue: 'Zustand gerade nicht abrufbar' })
-    : loading
-      ? t('settings.state_loading', { defaultValue: 'Wird geprüft …' })
-      : null
+  const unknown = (isFailed: boolean, isLoading: boolean) =>
+    isFailed
+      ? t('settings.state_unknown', { defaultValue: 'Zustand gerade nicht abrufbar' })
+      : isLoading
+        ? t('settings.state_loading', { defaultValue: 'Wird geprüft …' })
+        : null
   return (
     <ul className={`${listCls} mb-6`}>
       <Row
         to="/settings?section=repairs"
         Icon={Wrench}
         title={t('settings.repairs', { defaultValue: 'Reparaturen' })}
-        description={unknown ?? (repairs > 0
+        description={repairs > 0
           ? t('settings.repairs_open', { count: repairs, defaultValue: '{{count}} offen' })
-          : t('settings.repairs_none', { defaultValue: 'Keine Probleme erkannt' }))}
+          : unknown(failed, loading) ?? t('settings.repairs_none', { defaultValue: 'Keine Probleme erkannt' })}
         count={repairs}
         tone={errors > 0 ? 'down' : 'paused'}
       />
@@ -82,9 +88,9 @@ export function SettingsAttention({
         to="/settings?section=updates"
         Icon={ArrowUpCircle}
         title={t('settings.updates', { defaultValue: 'Updates' })}
-        description={unknown ?? (updates > 0
+        description={updates > 0
           ? t('settings.updates_open', { count: updates, defaultValue: '{{count}} verfügbar' })
-          : t('settings.updates_none', { defaultValue: 'Plugins sind aktuell' }))}
+          : unknown(updatesFailed, updatesLoading) ?? t('settings.updates_none', { defaultValue: 'Plugins sind aktuell' })}
         count={updates}
         tone="paused"
       />

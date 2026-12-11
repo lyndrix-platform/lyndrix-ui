@@ -12,16 +12,19 @@ export default function UpdatesSection() {
   const { t } = useTranslation('ui')
   const { data: access } = useAccess()
   const manage = can(access, 'feature:plugins.manage')
-  const { updates, loading, failed } = useSystemHealth()
+  // The operations list needs admin:read, starting upgrades admin:write.
+  const operations = manage && can(access, 'admin:read')
+  const upgrade = manage && can(access, 'admin:write')
+  const { updates, updatesLoading: loading, updatesFailed: failed } = useSystemHealth()
 
   return (
     <div className="flex flex-col gap-4">
       {/* Install/upgrade progress of the cluster */}
-      {manage && <PluginOperationsBar />}
+      {operations && <PluginOperationsBar />}
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <SectionTitle>{t('settings.updates', { defaultValue: 'Updates' })}</SectionTitle>
-          {manage && <UpdateAllButton />}
+          {upgrade && <UpdateAllButton />}
         </div>
         {loading ? (
           <LoadingBlock />

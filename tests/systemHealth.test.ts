@@ -14,12 +14,12 @@ test('a healthy system has nothing to repair', () => {
   assert.deepEqual(collectRepairs({}), [])
 })
 
-test('failed and blocked plugins are errors, a degraded one a warning, errors first', () => {
+test('every fault status is an error', () => {
   const repairs = collectRepairs({
     plugins: [plugin('slow', { status: 'degraded' }), plugin('dead', { status: 'failed', is_active: false, error_message: 'boom' }), plugin('held', { status: 'blocked' })],
   })
-  assert.deepEqual(repairs.map((r) => [r.id, r.severity]), [['fault:dead', 'error'], ['fault:held', 'error'], ['fault:slow', 'warning']])
-  assert.equal(repairs[0].detail, 'boom')
+  assert.deepEqual(repairs.map((r) => [r.id, r.severity]), [['fault:slow', 'error'], ['fault:dead', 'error'], ['fault:held', 'error']])
+  assert.equal(repairs[1].detail, 'boom')
 })
 
 test('a stale error message on a running plugin is not a repair', () => {
@@ -27,7 +27,7 @@ test('a stale error message on a running plugin is not a repair', () => {
 })
 
 test('what a loaded plugin reports about itself counts; a disabled one does not', () => {
-  const health = { ready: true, plugins: { a: { status: 'error', message: 'no route to host' }, b: { status: 'error' }, c: { status: 'unknown' } } }
+  const health = { ready: true, plugins: { a: { status: 'error', details: { reason: 'no route to host' } }, b: { status: 'error' }, c: { status: 'unknown' } } }
   const repairs = collectRepairs({ plugins: [plugin('a'), plugin('b', { is_active: false, status: 'disabled' }), plugin('c')], health })
   assert.deepEqual(repairs.map((r) => r.id), ['health:a'])
   assert.equal(repairs[0].detail, 'no route to host')
@@ -63,4 +63,19 @@ test('updates: plugins with a newer release only', () => {
   ])
   assert.deepEqual(updates.map((p) => p.id), ['new'])
   assert.deepEqual(collectUpdates(undefined), [])
+})
+
+test('the reason of a health report comes from its details', () => {
+  const detail = (details: Record<string, unknown>) =>
+    collectRepairs({ plugins: [plugin('a')], health: { plugins: { a: { status: 'degraded', details } } } })[0].detail
+  assert.equal(detail({ error: 'timeout' }), 'timeout')
+  assert.equal(detail({ hosts_total: 2, unreachable: { 'host-b': 'refused' } }), 'unreachable: host-b')
+  assert.equal(detail({ hosts_total: 2 }), undefined)
+})
+
+test('a plugin that declares itself degraded at runtime is a warning, after the errors', () => {
+  const runtime = { phase: 'degraded', message: 'catalog unreachable' } as PluginOut['runtime']
+  const repairs = collectRepairs({ plugins: [plugin('a', { runtime }), plugin('b', { status: 'failed', is_active: false })] })
+  assert.deepEqual(repairs.map((r) => [r.id, r.severity]), [['fault:b', 'error'], ['runtime:a', 'warning']])
+  assert.equal(repairs[1].detail, 'catalog unreachable')
 })

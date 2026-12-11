@@ -35,6 +35,12 @@ export function settingsHub(access: AccessView | undefined, plugins: PluginOut[]
       id: 'extensions',
       title: ['settings.group_extensions', 'Erweiterungen'],
       items: [
+        // Without plugin management the configuration stays a settings section.
+        ...when(admin && !manage, {
+          id: 'plugins', Icon: Puzzle, to: section('plugins'),
+          label: ['settings.plugins', 'Plugins'],
+          description: ['settings.hub_plugins_config_desc', 'Welche Plugins die Plattform selbst installiert'],
+        }),
         ...when(manage, {
           id: 'plugins', Icon: Puzzle, to: '/plugins',
           label: ['settings.hub_plugins', 'Plugins & Integrationen'],

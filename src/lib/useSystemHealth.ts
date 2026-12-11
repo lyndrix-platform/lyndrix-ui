@@ -41,7 +41,11 @@ export function useSystemHealth() {
     updates,
     plugins: plugins.data,
     // Without the plugin list nothing can be said; a count of 0 would claim all is well.
-    loading: allowed && plugins.isLoading,
-    failed: allowed && plugins.isError,
+    // Repairs need all three sources, updates only the plugin list.
+    loading: allowed && (plugins.isLoading || health.isLoading || system.isLoading),
+    failed: allowed && (plugins.isError || health.isError || system.isError),
+    updatesLoading: allowed && plugins.isLoading,
+    // A failed refetch keeps the list it already had.
+    updatesFailed: allowed && plugins.isError && !plugins.data,
   }
 }

@@ -9,7 +9,8 @@ export interface HealthSnapshot {
   /** Names of core dependencies that are away; an empty list when all is well. */
   degraded?: string[] | boolean
   readiness_reasons?: string[]
-  plugins?: Record<string, { status?: string; message?: string | null; detail?: string | null }>
+  /** PluginHealthStatus of the core: the reason, if any, sits in `details`. */
+  plugins?: Record<string, { status?: string; details?: Record<string, unknown> | null }>
 }
 
 export interface SystemSnapshot {
@@ -26,6 +27,21 @@ export type Repair =
   | { id: string; severity: RepairSeverity; kind: 'not_ready' | 'degraded'; detail?: string }
 
 const DOWN_HEALTH: Record<string, RepairSeverity> = { error: 'error', down: 'error', unhealthy: 'error', degraded: 'warning' }
+
+/** The readable part of a health report's `details`. */
+function healthReason(details: Record<string, unknown> | null | undefined): string | undefined {
+  if (!details) return undefined
+  for (const key of ['reason', 'error', 'message']) {
+    const value = details[key]
+    if (typeof value === 'string' && value) return value
+  }
+  const unreachable = details.unreachable
+  if (unreachable && typeof unreachable === 'object') {
+    const names = Object.keys(unreachable)
+    if (names.length) return `unreachable: ${names.join(', ')}`
+  }
+  return undefined
+}
 
 /** Problems somebody should do something about, errors first. */
 export function collectRepairs(input: {
@@ -54,7 +70,8 @@ export function collectRepairs(input: {
     if (isFaultStatus(p.status)) {
       repairs.push({
         id: `fault:${p.id}`,
-        severity: p.status === 'degraded' ? 'warning' : 'error',
+        // Every fault status means the plugin is not running.
+        severity: 'error',
         kind: 'plugin_fault',
         name: p.name,
         pluginId: p.id,
@@ -75,7 +92,17 @@ export function collectRepairs(input: {
         name: p.name,
         pluginId: p.id,
         status: report!.status!,
-        detail: report!.message ?? report!.detail ?? undefined,
+        detail: healthReason(report!.details),
+      })
+    } else if (p.is_active && p.runtime?.phase === 'degraded') {
+      repairs.push({
+        id: `runtime:${p.id}`,
+        severity: 'warning',
+        kind: 'plugin_health',
+        name: p.name,
+        pluginId: p.id,
+        status: 'degraded',
+        detail: p.runtime.message ?? undefined,
       })
     }
   }

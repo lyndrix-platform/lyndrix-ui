@@ -42,7 +42,7 @@ export default function SettingsPage() {
       (!s.anyPermission || s.anyPermission.some((p) => can(access, p))),
   )
 
-  const { config, envLocked, editableSettings } = useSystemConfig()
+  const { config, envLocked, editableSettings, isPending: configPending } = useSystemConfig()
   const health = useSystemHealth()
   const groups = settingsHub(access, health.plugins)
 
@@ -73,11 +73,12 @@ export default function SettingsPage() {
     />
   )
 
-  const sectionBody = ActiveComponent && (
+  // Forms take their first values when they mount, so they wait for the config.
+  const sectionBody = ActiveComponent && (configPending ? <SectionSkeleton /> : (
     <Suspense fallback={<SectionSkeleton />}>
       <ActiveComponent config={config} envLocked={envLocked} editableSettings={editableSettings} />
     </Suspense>
-  )
+  ))
 
   const overview = (
     <>
@@ -89,6 +90,8 @@ export default function SettingsPage() {
           updates={health.updates.length}
           loading={health.loading}
           failed={health.failed}
+          updatesLoading={health.updatesLoading}
+          updatesFailed={health.updatesFailed}
         />
       )}
       <SettingsHubList groups={groups} />
