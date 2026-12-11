@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 import type { ComponentType, LazyExoticComponent } from 'react'
-import { Settings, Palette, ShieldCheck, Puzzle, User, Info, Bell, Smartphone, Network } from 'lucide-react'
+import { Settings, Palette, ShieldCheck, Puzzle, User, Info, Bell, Smartphone, Network, Wrench, ArrowUpCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { EditableSettingMeta } from '../../lib/types'
 import { isNativeApp } from '../../lib/nativeBridge'
@@ -20,9 +20,25 @@ export interface SettingsSectionDef {
    *  administration sections that now 403 for non-admins — omitted entirely
    *  from the nav/overview rather than shown and left to error. */
   permission?: string
+  /** Any one of these suffices (used by repairs and updates). */
+  anyPermission?: string[]
 }
 
 export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
+  {
+    id: 'repairs',
+    labelKey: 'settings.repairs',
+    Icon: Wrench,
+    component: lazy(() => import('./sections/RepairsSection')),
+    anyPermission: ['feature:plugins.manage', 'admin:read'],
+  },
+  {
+    id: 'updates',
+    labelKey: 'settings.updates',
+    Icon: ArrowUpCircle,
+    component: lazy(() => import('./sections/UpdatesSection')),
+    anyPermission: ['feature:plugins.manage', 'admin:read'],
+  },
   {
     id: 'general',
     labelKey: 'settings.general',
@@ -39,7 +55,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
   },
   {
     id: 'auth',
-    labelKey: 'settings.auth',
+    labelKey: 'settings.security',
     Icon: ShieldCheck,
     component: lazy(() => import('./sections/AuthSection')),
     permission: 'admin:read',

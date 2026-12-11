@@ -1,13 +1,13 @@
 import PageHeader from '../components/PageHeader'
 import { Suspense } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, Lock } from 'lucide-react'
-import { apiFetch } from '../lib/api'
-import type { SystemConfigOut, EditableSettingMeta } from '../lib/types'
+import { useSystemConfig } from '../lib/useSystemConfig'
+import { useSystemHealth } from '../lib/useSystemHealth'
 import { SETTINGS_SECTIONS } from './settings/registry'
-import { SettingsTileGrid, SettingsRail } from './settings/SettingsNav'
+import { SettingsAttention, SettingsHubList, SettingsRail } from './settings/SettingsNav'
+import { settingsHub } from './settings/hub'
 import { useIsDesktop } from '../lib/useIsDesktop'
 import { useAccess, can } from '../lib/access'
 
@@ -24,41 +24,34 @@ function SectionSkeleton() {
   )
 }
 
+/** Fallbacks for section names an older catalog does not carry yet. */
+const sectionTitle = (id: string): string =>
+  ({ repairs: 'Reparaturen', updates: 'Updates', auth: 'Sicherheit' } as Record<string, string>)[id] ?? id
+
 export default function SettingsPage() {
   const { t } = useTranslation('ui')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const activeId = searchParams.get('section')
   const isDesktop = useIsDesktop()
   const { data: access } = useAccess()
   // Pure-administration sections 403 for non-admins server-side — drop them
   // from the nav/overview entirely rather than showing a section that errors.
   const visibleSections = SETTINGS_SECTIONS.filter(
-    (s) => !s.permission || can(access, s.permission),
+    (s) =>
+      (!s.permission || can(access, s.permission)) &&
+      (!s.anyPermission || s.anyPermission.some((p) => can(access, p))),
   )
 
-  const { data: configData } = useQuery({
-    queryKey: ['system-config'],
-    queryFn: () =>
-      apiFetch<SystemConfigOut>('/api/system/config').then((r) => ({
-        config: r.config,
-        envLocked: (r.config?.env_locked as string[] | undefined) ?? [],
-        editableSettings:
-          (r.config?.editable_settings as EditableSettingMeta[] | undefined) ?? [],
-      })),
-  })
-
-  const config = configData?.config ?? {}
-  const envLocked = configData?.envLocked ?? []
-  const editableSettings = configData?.editableSettings ?? []
+  const { config, envLocked, editableSettings } = useSystemConfig()
+  const health = useSystemHealth()
+  const groups = settingsHub(access, health.plugins)
 
   const activeDef = activeId ? visibleSections.find((s) => s.id === activeId) ?? null : null
   const ActiveComponent = activeDef?.component
 
-  function selectSection(id: string) {
-    setSearchParams({ section: id })
-  }
-  function back() {
-    setSearchParams({})
+  // The plugin configuration is a tab of the plugin management now.
+  if (activeId === 'plugins' && can(access, 'feature:plugins.manage')) {
+    return <Navigate to="/plugins?tab=config" replace />
   }
 
   const overviewHeader = (
@@ -86,32 +79,39 @@ export default function SettingsPage() {
     </Suspense>
   )
 
+  const overview = (
+    <>
+      {overviewHeader}
+      {health.allowed && (
+        <SettingsAttention
+          repairs={health.repairs.length}
+          errors={health.repairs.filter((r) => r.severity === 'error').length}
+          updates={health.updates.length}
+          loading={health.loading}
+          failed={health.failed}
+        />
+      )}
+      <SettingsHubList groups={groups} />
+    </>
+  )
+
   // ── Mobile ────────────────────────────────────────────────────────────────
   if (!isDesktop) {
     if (!activeDef) {
-      return (
-        <div className="max-w-5xl mx-auto px-4 py-6">
-          {overviewHeader}
-          <SettingsTileGrid sections={visibleSections} onSelect={selectSection} />
-        </div>
-      )
+      return <div className="max-w-5xl mx-auto px-4 py-6">{overview}</div>
     }
     return (
       <div className="max-w-5xl mx-auto px-4 py-6">
-        <button
-          onClick={back}
-          type="button"
-          className="lx-btn lx-btn--ghost lx-btn--sm mb-4 -ml-2"
-        >
+        <Link to="/settings" className="lx-btn lx-btn--ghost lx-btn--sm mb-4 -ml-2">
           <ChevronLeft size={16} aria-hidden /> {t('settings.back')}
-        </button>
+        </Link>
         {/* Mobile keeps the section header — it's the only place the name appears */}
         <div className="mb-5 flex items-center gap-3">
           <span className="grid place-items-center w-9 h-9 rounded-lg bg-[var(--lx-elevated)] text-[var(--lx-accent)]">
             <activeDef.Icon size={18} aria-hidden />
           </span>
           <h1 className="text-lg font-semibold text-[var(--lx-text)] tracking-tight">
-            {t(activeDef.labelKey)}
+            {t(activeDef.labelKey, { defaultValue: sectionTitle(activeDef.id) })}
           </h1>
         </div>
         {sectionBody}
@@ -119,14 +119,9 @@ export default function SettingsPage() {
     )
   }
 
-  // ── Desktop overview (tile grid) ──────────────────────────────────────────
+  // ── Desktop overview ──────────────────────────────────────────────────────
   if (!activeDef) {
-    return (
-      <div className="max-w-6xl mx-auto px-6 py-8 md:px-8">
-        {overviewHeader}
-        <SettingsTileGrid sections={visibleSections} onSelect={selectSection} />
-      </div>
-    )
+    return <div className="max-w-6xl mx-auto px-6 py-8 md:px-8">{overview}</div>
   }
 
   // ── Desktop split-view — no section title on the right, rail shows active ──
@@ -135,8 +130,11 @@ export default function SettingsPage() {
     <div className="max-w-6xl mx-auto px-6 py-8 md:px-8">
       {overviewHeader}
       <div className="grid grid-cols-[260px_1fr] gap-6 items-start">
-        <div className="lx-card p-3 sticky top-6">
-          <SettingsRail sections={visibleSections} activeId={activeId} onSelect={selectSection} />
+        <div className="lx-card p-3 sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto">
+          <Link to="/settings" className="flex items-center gap-1.5 px-3 py-2 mb-1 text-sm font-medium text-[var(--lx-accent)] rounded-lg hover:bg-[var(--lx-elevated)]">
+            <ChevronLeft size={15} aria-hidden /> {t('settings.overview', { defaultValue: 'Übersicht' })}
+          </Link>
+          <SettingsRail groups={groups} activeId={activeId} />
         </div>
         <div className="min-w-0">
           {sectionBody}
