@@ -16,6 +16,8 @@ export type { PluginAppProps, PluginPanelContext } from './lib/usePluginModules'
 export { sharedUi } from './lib/sharedUi'
 export { default as SettingsForm } from './components/SettingsForm'
 export type { SettingsFormProps, TFunc } from './components/SettingsForm'
+export { default as PinDialog } from './components/PinDialog'
+export type { PinDialogProps, PinDialogLabels } from './components/PinDialog'
 export {
   Card,
   Field,
