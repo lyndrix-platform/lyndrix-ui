@@ -5,6 +5,25 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.11.0]
+
+### Added
+
+- **`PinDialog`** for plugin bundles (`window.__lyndrix_ui.PinDialog`, also
+  exported from `@lyndrix/ui`; shared UI contract 1.1.0): a modal numeric keypad
+  with OK and delete, an error line, a lockout countdown (`lockedUntil`, epoch
+  milliseconds) and an idle close after 30 seconds. It does not show or announce
+  how many digits were entered, uses no input field, works with touch, mouse and
+  a physical keyboard, keeps the focus inside and closes with Escape. Plugins
+  check that it exists before using it, so they can name an older shell.
+- **`Dialog`** takes an optional `className` for its panel.
+- **Tests:** component tests run in jsdom (new development dependency).
+
+### Notes
+
+- Texts can be passed as `labels`; without them the shell asks for `ui:pin.*`
+  and falls back to built-in German texts.
+
 ## [1.10.1]
 
 ### Fixed

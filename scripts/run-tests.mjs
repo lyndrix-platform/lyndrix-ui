@@ -5,14 +5,34 @@
 import { build } from 'esbuild'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const dir = 'tests'
 const entries = readdirSync(dir).filter((f) => f.endsWith('.test.ts')).map((f) => join(dir, f))
 const out = mkdtempSync(join(tmpdir(), 'lyndrix-ui-tests-'))
+// jsdom cannot be bundled; the output lives outside the repo, so import it by its full path.
+const jsdom = pathToFileURL(createRequire(import.meta.url).resolve('jsdom')).href
+const externalJsdom = {
+  name: 'external-jsdom',
+  setup: (b) => b.onResolve({ filter: /^jsdom$/ }, () => ({ path: jsdom, external: true })),
+}
 try {
-  await build({ entryPoints: entries, outdir: out, bundle: true, platform: 'node', format: 'esm', outExtension: { '.js': '.mjs' }, logLevel: 'warning' })
+  await build({
+    entryPoints: entries,
+    outdir: out,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outExtension: { '.js': '.mjs' },
+    logLevel: 'warning',
+    jsx: 'automatic',
+    plugins: [externalJsdom],
+    // React is CommonJS and requires Node built-ins from inside the ESM bundle.
+    banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  })
   const files = entries.map((e) => join(out, e.slice(dir.length + 1).replace(/\.ts$/, '.mjs')))
   const r = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit' })
   process.exitCode = r.status ?? 1
