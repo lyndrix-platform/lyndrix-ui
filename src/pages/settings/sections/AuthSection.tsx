@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../../../lib/api'
 import { Card, Field, SectionTitle, SaveButton, StatusMsg, inputCls } from '../shared'
+import PinApprovalCard from './PinApprovalCard'
 
 interface AuthField {
   vault_key: string
@@ -121,6 +122,7 @@ export default function AuthSection(_: { config: Record<string, unknown>; envLoc
 
   return (
     <div className="flex flex-col gap-4">
+      <PinApprovalCard />
       <Card>
         <SectionTitle>{t('auth_section.provider_order')}</SectionTitle>
         {chain && (

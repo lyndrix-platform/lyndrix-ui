@@ -16,6 +16,11 @@ import { pluginStatusLabel, pluginStatusTone, STATUS_TONE_COLOR } from '../lib/p
 import type { PluginOut, MarketplacePlugin } from '../lib/types'
 import PluginSettingsModal from '../components/PluginSettingsModal'
 import PluginOperationsBar from '../components/PluginOperationsBar'
+import SettingsBackLink from '../components/SettingsBackLink'
+import PluginsConfigSection from './settings/sections/PluginsConfigSection'
+import { can, useAccess } from '../lib/access'
+import { useSystemConfig } from '../lib/useSystemConfig'
+import UpdateAllButton from '../components/UpdateAllButton'
 import { FilteredEmpty, KindBadge, PluginFilterBar, TagChips } from '../components/PluginFilters'
 import { kindDescription, kindLabel } from '../lib/pluginKinds'
 import {
@@ -1181,74 +1186,12 @@ function MarketplaceTab({ filters, update, clear }: FilterControls) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-function UpdateAllButton() {
-  const { t } = useTranslation('ui')
-  const queryClient = useQueryClient()
-  const [confirm, setConfirm] = useState(false)
-  const { data: plugins } = useQuery({
-    queryKey: ['plugins'],
-    queryFn: () => apiFetch<{ plugins: PluginOut[] }>('/api/plugins').then((r) => r.plugins),
-  })
-  const outdated = (plugins ?? []).filter((p) => p.type === 'PLUGIN' && p.update_available && p.latest_version)
-
-  const mutation = useMutation({
-    mutationFn: () =>
-      apiFetch<{ count: number; started: { plugin_id: string; version: string }[] }>(
-        '/api/plugins/upgrade-all',
-        { method: 'POST' },
-      ),
-    onSuccess: (r) => {
-      setConfirm(false)
-      toast.success(t('plugins_page.update_all_started', { count: r.count }))
-      void queryClient.invalidateQueries({ queryKey: ['plugin-operations'] })
-      void queryClient.invalidateQueries({ queryKey: ['plugins'] })
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : t('plugins_page.update_failed')),
-  })
-
-  if (outdated.length === 0) return null
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setConfirm(true)}
-        className="lx-btn lx-btn--secondary lx-btn--sm shrink-0"
-        title={t('plugins_page.update_all_tip', { count: outdated.length })}
-      >
-        <ArrowUpCircle size={14} aria-hidden />
-        {t('plugins_page.update_all', { count: outdated.length })}
-      </button>
-      {confirm && (
-        <Dialog
-          title={t('plugins_page.update_all_confirm_title')}
-          onClose={() => setConfirm(false)}
-          footer={
-            <>
-              <button type="button" onClick={() => setConfirm(false)} className="lx-btn lx-btn--secondary" data-autofocus>
-                {t('plugins_page.cancel')}
-              </button>
-              <button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending} className="lx-btn lx-btn--primary">
-                {mutation.isPending ? t('plugins_page.upgrading') : t('plugins_page.update_all_confirm_btn')}
-              </button>
-            </>
-          }
-        >
-          <p className="text-sm text-[var(--lx-text-muted)] mb-4">{t('plugins_page.update_all_confirm_body')}</p>
-          <ul className="flex flex-col gap-1.5">
-            {outdated.map((p) => (
-              <li key={p.id} className="flex items-center justify-between text-sm">
-                <span className="text-[var(--lx-text)] truncate">{p.name}</span>
-                <span className="lx-mono text-xs text-[var(--lx-text-muted)] shrink-0 ml-3">
-                  {p.version} → {p.latest_version}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Dialog>
-      )}
-    </>
-  )
+/** Which plugins the platform installs by itself (formerly Settings → Plugins). */
+function ConfigTab() {
+  const { config, envLocked, editableSettings, isPending, isError, error } = useSystemConfig()
+  if (isPending) return <LoadingBlock />
+  if (isError) return <ErrorBlock error={error} />
+  return <PluginsConfigSection config={config} envLocked={envLocked} editableSettings={editableSettings} />
 }
 
 export default function PluginsPage() {
@@ -1257,7 +1200,10 @@ export default function PluginsPage() {
   // filtered view can be linked, survives a reload, and back/forward step
   // through it. Typing replaces the entry instead of piling up history.
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'marketplace' ? 'marketplace' : 'installed'
+  const { data: access } = useAccess()
+  const admin = can(access, 'admin:read')
+  const wanted = params.get('tab')
+  const tab = wanted === 'marketplace' ? 'marketplace' : wanted === 'config' && admin ? 'config' : 'installed'
   const filters = useMemo(() => parseFilters(params), [params])
 
   const update = useCallback(
@@ -1270,10 +1216,11 @@ export default function PluginsPage() {
     setParams((prev) => writeFilters(prev, NO_FILTERS))
   }, [setParams])
   // The tabs list different things (kinds, tags): a filter does not carry over.
-  const changeTab = (id: string) => setParams(id === 'marketplace' ? { tab: id } : {})
+  const changeTab = (id: string) => setParams(id === 'installed' ? {} : { tab: id })
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
+      <SettingsBackLink />
       <PageHeader
         title={t('plugins_page.page_title')}
         subtitle={t('plugins_page.page_subtitle')}
@@ -1287,6 +1234,7 @@ export default function PluginsPage() {
         tabs={[
           { id: 'installed', label: t('plugins_page.tab_installed') },
           { id: 'marketplace', label: t('plugins_page.tab_marketplace') },
+          ...(admin ? [{ id: 'config', label: t('plugins_page.tab_config', { defaultValue: 'Konfiguration' }) }] : []),
         ]}
         active={tab}
         onChange={changeTab}
@@ -1296,6 +1244,7 @@ export default function PluginsPage() {
 
       {tab === 'installed' && <InstalledTab filters={filters} update={update} clear={clear} />}
       {tab === 'marketplace' && <MarketplaceTab filters={filters} update={update} clear={clear} />}
+      {tab === 'config' && <ConfigTab />}
     </div>
   )
 }

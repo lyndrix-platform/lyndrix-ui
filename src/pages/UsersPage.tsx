@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react'
 import { apiFetch } from '../lib/api'
 import Dialog from '../components/Dialog'
 import PageHeader from '../components/PageHeader'
+import SettingsBackLink from '../components/SettingsBackLink'
 import { ErrorBlock, LoadingBlock } from '../components/PageState'
 import Tabs from '../components/Tabs'
 import { isSystemFlag } from './users/permissionModel'
@@ -181,6 +182,7 @@ export default function UsersPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-8 md:px-8">
+      <SettingsBackLink />
       <PageHeader title={t('users_page.page_title')} subtitle={t('users_page.page_subtitle')} />
 
       <Tabs tabs={tabs} active={tab} onChange={setTab} label={t('users_page.page_title')} className="mb-6" />

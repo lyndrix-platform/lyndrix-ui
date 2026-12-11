@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { KeyRound, LogOut, Settings, SlidersHorizontal, User, Users } from 'lucide-react'
+import { KeyRound, LogOut, Settings, SlidersHorizontal, User } from 'lucide-react'
 import { getMe, logout } from '../lib/auth'
-import { can, useAccess } from '../lib/access'
 import { getPluginIcon } from '../lib/icons'
 import { POPOVER_ITEM, POPOVER_PANEL, POPOVER_WRAP, usePopover } from '../lib/overlay'
 import { usePluginSettingsTarget } from '../lib/usePluginSettingsTarget'
@@ -19,7 +18,6 @@ export default function ProfileMenu() {
   const [pluginDialog, setPluginDialog] = useState(false)
 
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: getMe })
-  const { data: access } = useAccess()
 
   async function handleLogout() {
     try {
@@ -97,13 +95,6 @@ export default function ProfileMenu() {
               <Settings size={15} aria-hidden />
               {t('nav.settings')}
             </Link>
-            {/* Same gate as the sidebar entry — a link that bounces is worse than none. */}
-            {can(access, 'feature:users.view') && (
-              <Link to="/users" onClick={close} className={POPOVER_ITEM}>
-                <Users size={15} aria-hidden />
-                {t('nav.users')}
-              </Link>
-            )}
             {/* One password form (Settings → Profile), with its confirmation and
                 length rules, instead of a second, laxer one in this menu. */}
             <Link to="/settings?section=profile" onClick={close} className={POPOVER_ITEM}>

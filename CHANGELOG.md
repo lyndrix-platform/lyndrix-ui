@@ -5,6 +5,33 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.12.0]
+
+Settings in one place, laid out like the settings of Home Assistant. Works with
+Lyndrix core 1.13.x; English texts for the new labels come with core 1.13.1.
+
+### Added
+
+- **Settings overview** with **Repairs** and **Updates** on top, each with a
+  count, and the rest in named categories (extensions, account and access,
+  system) with an icon and a one-line description.
+- **Repairs:** plugins that failed, are blocked or report a problem, a missing
+  Vault or database connection, an instance that is not ready. Built from the
+  existing `/api/plugins`, `/api/health` and `/api/system/info`.
+- **Updates:** plugins with a newer release, "update all" and the progress of
+  running operations.
+- Plugin management has a **Configuration** tab (formerly Settings › Plugins).
+- **Security** (formerly auth providers) offers the PIN approval settings when
+  `lyndrix.plugin.pin_approval` is installed.
+
+### Changed
+
+- **Sidebar:** the entries "Users" and "Plugins" and the "Core / Plugins" health
+  summary are gone. "Settings" leads to all of it and shows a badge while there
+  are repairs or updates. The profile menu no longer links to user management.
+- `/plugins` and `/users` keep working and lead back to the settings.
+  `/settings?section=plugins` redirects to `/plugins?tab=config`.
+
 ## [1.11.0]
 
 ### Added

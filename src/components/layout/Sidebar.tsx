@@ -1,15 +1,15 @@
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Cpu, ExternalLink, LayoutDashboard, Puzzle, Settings, Users } from 'lucide-react'
+import { ExternalLink, LayoutDashboard, Settings } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
-import { useAccess, can, pluginVisible } from '../../lib/access'
+import { useAccess, pluginVisible } from '../../lib/access'
 import { getPluginIcon } from '../../lib/icons'
 import { groupNavEntries, navEntryPath, useNavEntries } from '../../lib/nav'
 import { targetIsCurrent } from '../../lib/navMatch'
 import { useHomeRoute } from '../../lib/useHomeRoute'
 import { useAppTitle } from '../../lib/useAppTitle'
-import { isFaultStatus, isPluginUp } from '../../lib/pluginStatus'
+import { useSystemHealth } from '../../lib/useSystemHealth'
 import LyndrixLogo from '../LyndrixLogo'
 import type { NavEntryOut, PluginOut } from '../../lib/types'
 
@@ -228,127 +228,32 @@ function NavEntryItem({
   )
 }
 
-interface HealthResp {
-  status?: string
-  plugins?: Record<string, { status?: string }>
-}
-
-/** A health status that should count an entry as *not* up. */
-function isDownStatus(s?: string): boolean {
-  return s === 'down' || s === 'unhealthy' || s === 'error' || s === 'degraded'
-}
-
-/** Accent that reflects how many of `total` are up: all → up, none → down, some → paused. */
-function ratioTone(up: number, total: number): string {
-  if (total === 0) return 'var(--lx-text-muted)'
-  if (up >= total) return 'var(--lx-state-up)'
-  if (up === 0) return 'var(--lx-state-down)'
-  return 'var(--lx-state-paused)'
-}
-
-function HealthRow({
-  icon: Icon,
-  label,
-  up,
-  total,
-}: {
-  icon: React.ElementType
-  label: string
-  up: number
-  total: number
-}) {
-  const tone = ratioTone(up, total)
-  const pct = total > 0 ? Math.round((up / total) * 100) : 0
-  return (
-    <div className="flex items-center gap-2.5">
-      <Icon size={14} className="text-[var(--lx-text-muted)] shrink-0" aria-hidden />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-2xs font-medium text-[var(--lx-text)]">{label}</span>
-          <span className="text-2xs font-semibold tabular-nums" style={{ color: tone }}>
-            {up}/{total}
-          </span>
-        </div>
-        <div className="h-1 rounded-full overflow-hidden bg-[var(--lx-border-soft)]">
-          <div
-            className="h-full rounded-full transition-[width] duration-slow"
-            style={{ width: `${pct}%`, background: tone }}
-          />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function HealthDot({ label, up, total }: { label: string; up: number; total: number }) {
-  const tone = ratioTone(up, total)
-  return (
-    <div className="flex flex-col items-center gap-0.5" title={`${label} ${up}/${total}`}>
-      <span
-        className="w-2 h-2 rounded-full"
-        style={{ background: tone, boxShadow: `0 0 6px ${tone}` }}
-      />
-      <span className="text-3xs font-semibold tabular-nums text-[var(--lx-text-muted)]">
-        {up}/{total}
-      </span>
-    </div>
-  )
-}
-
-function SidebarHealth({
-  collapsed,
-  loading,
-  to,
-  onNavigate,
-  coreUp,
-  coreTotal,
-  pluginUp,
-  pluginTotal,
-}: {
-  collapsed?: boolean
-  /** No module list yet — show nothing rather than a false "0/0". */
-  loading?: boolean
-  /** Where the summary leads (plugin management), when the user may open it. */
-  to?: string
-  onNavigate?: () => void
-  coreUp: number
-  coreTotal: number
-  pluginUp: number
-  pluginTotal: number
-}) {
+/** "Settings", also current on the plugin and user pages that belong to it. */
+function SettingsNavItem({ collapsed, count, broken }: { collapsed?: boolean; count: number; broken: boolean }) {
   const { t } = useTranslation('ui')
-  const coreLabel = t('sidebar.health_core', { defaultValue: 'Core' })
-  const pluginLabel = t('sidebar.health_plugins', { defaultValue: 'Plugins' })
-
-  if (loading) return <div className={collapsed ? 'h-[4.25rem]' : 'h-[4.5rem]'} aria-hidden />
-
-  const body = collapsed ? (
-    <div className="flex flex-col items-center gap-2.5 py-3">
-      <HealthDot label={coreLabel} up={coreUp} total={coreTotal} />
-      <HealthDot label={pluginLabel} up={pluginUp} total={pluginTotal} />
-    </div>
-  ) : (
-    <div className="lx-glass rounded-lg px-3 py-2.5 flex flex-col gap-2.5">
-      <HealthRow icon={Cpu} label={coreLabel} up={coreUp} total={coreTotal} />
-      <HealthRow icon={Puzzle} label={pluginLabel} up={pluginUp} total={pluginTotal} />
-    </div>
-  )
-
-  if (!to) return body
+  const { pathname } = useLocation()
+  const current = ['/settings', '/plugins', '/users'].some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  const label = t('nav.settings')
+  const note = t('sidebar.settings_attention', { count, defaultValue: '{{count}} Reparaturen und Updates' })
+  const tone = broken ? 'var(--lx-state-down)' : 'var(--lx-state-paused)'
   return (
     <Link
-      to={to}
-      onClick={onNavigate}
-      className="block rounded-lg"
-      aria-label={t('sidebar.health_link', {
-        defaultValue: 'Systemzustand: Core {{coreUp}}/{{coreTotal}}, Plugins {{pluginUp}}/{{pluginTotal}}. Plugin-Verwaltung öffnen',
-        coreUp,
-        coreTotal,
-        pluginUp,
-        pluginTotal,
-      })}
+      to="/settings"
+      title={collapsed ? (count ? `${label} – ${note}` : label) : undefined}
+      aria-label={count ? `${label} – ${note}` : collapsed ? label : undefined}
+      aria-current={current ? 'page' : undefined}
+      className={[baseItemCls, 'relative', collapsed ? 'justify-center' : '', current ? activeItemCls : inactiveItemCls].join(' ')}
     >
-      {body}
+      <Settings size={16} className="shrink-0" aria-hidden />
+      {!collapsed && <span className="truncate flex-1">{label}</span>}
+      {count > 0 &&
+        (collapsed ? (
+          <span className="absolute top-1 right-2 w-2 h-2 rounded-full" style={{ background: tone }} aria-hidden />
+        ) : (
+          <span className={`lx-badge ${broken ? 'lx-badge--down' : 'lx-badge--paused'} tabular-nums`} aria-hidden>
+            {count}
+          </span>
+        ))}
     </Link>
   )
 }
@@ -366,12 +271,6 @@ export default function Sidebar({
   const { data: plugins } = useQuery({
     queryKey: ['plugins'],
     queryFn: () => apiFetch<{ plugins: PluginOut[] }>('/api/plugins').then((r) => r.plugins),
-  })
-
-  const { data: health } = useQuery({
-    queryKey: ['health'],
-    queryFn: () => apiFetch<HealthResp>('/api/health'),
-    refetchInterval: 30_000,
   })
 
   // Runtime sidebar entries (External Services etc.); the core already filters
@@ -398,19 +297,11 @@ export default function Sidebar({
       pluginVisible(access, p.id),
   )
 
-  // Health summary: Core = core modules up/total, Plugins = plugins up/total.
-  // A module is "up" when active and not reporting a failing health status.
-  const healthPlugins = health?.plugins ?? {}
-  // Plugins: only the ones that are switched on (or faulted) count. A plugin
-  // someone disabled on purpose is not a fault and must not keep the bar amber.
-  const coreModules = allModules.filter((p) => p.type === 'CORE')
-  const pluginModules = allModules.filter((p) => p.type === 'PLUGIN' && (p.is_active || isFaultStatus(p.status)))
-  const coreUp = coreModules.filter(
-    (p) => p.is_active && !isDownStatus(healthPlugins[p.id]?.status),
-  ).length
-  const pluginUp = pluginModules.filter(
-    (p) => isPluginUp(p) && !isDownStatus(healthPlugins[p.id]?.status),
-  ).length
+  // What the former health summary showed is behind the settings entry now:
+  // its badge counts open repairs and available updates.
+  const systemHealth = useSystemHealth()
+  const attention = systemHealth.repairs.length + systemHealth.updates.length
+  const broken = systemHealth.repairs.some((r) => r.severity === 'error')
 
   return (
     <div className="flex flex-col h-full select-none">
@@ -471,36 +362,14 @@ export default function Sidebar({
       </nav>
 
       {/* System — pinned at bottom */}
-      <div className="shrink-0 px-2 pb-2 border-t border-[var(--lx-border-soft)]" onClick={onClose}>
+      <div
+        className="shrink-0 px-2 pb-2 border-t border-[var(--lx-border-soft)] lx-safe-bottom lx-safe-x [--lx-safe-bottom-base:0.5rem] [--lx-safe-x-base:0.5rem]"
+        onClick={onClose}
+      >
         <div className="pt-3">
           <SectionLabel collapsed={collapsed}>{t('sidebar.section_system')}</SectionLabel>
-          <NavItem to="/settings" icon={Settings} label={t('nav.settings')} collapsed={collapsed} />
-          {can(access, 'feature:users.view') && (
-            <NavItem to="/users" icon={Users} label={t('nav.users')} collapsed={collapsed} />
-          )}
-          {can(access, 'feature:plugins.manage') && (
-            <NavItem to="/plugins" icon={Puzzle} label={t('nav.plugins')} collapsed={collapsed} />
-          )}
+          <SettingsNavItem collapsed={collapsed} count={attention} broken={broken} />
         </div>
-      </div>
-
-      {/* System health summary */}
-      <div
-        className={[
-          'border-t border-[var(--lx-border-soft)] px-2 pt-2.5 pb-2 shrink-0',
-          'lx-safe-bottom lx-safe-x [--lx-safe-bottom-base:0.5rem] [--lx-safe-x-base:0.5rem]',
-        ].join(' ')}
-      >
-        <SidebarHealth
-          collapsed={collapsed}
-          loading={!plugins}
-          to={can(access, 'feature:plugins.manage') ? '/plugins' : undefined}
-          onNavigate={onClose}
-          coreUp={coreUp}
-          coreTotal={coreModules.length}
-          pluginUp={pluginUp}
-          pluginTotal={pluginModules.length}
-        />
       </div>
     </div>
   )
