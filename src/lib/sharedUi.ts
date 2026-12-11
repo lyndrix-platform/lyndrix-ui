@@ -15,12 +15,13 @@ import {
   inputCls,
 } from '../pages/settings/shared'
 import SettingsForm from '../components/SettingsForm'
+import PinDialog from '../components/PinDialog'
 import { toast } from './toast'
 import { getPluginIcon } from './icons'
 
 export const sharedUi = {
   // Contract version of the exposed surface (independent of any package version).
-  __version: '1.0.0',
+  __version: '1.1.0',
   // Primitives
   Card,
   Field,
@@ -32,6 +33,8 @@ export const sharedUi = {
   inputCls,
   // Generic, metadata-driven form (inject submitFn / t)
   SettingsForm,
+  // Numeric keypad dialog (since 1.1.0; plugins check that it exists)
+  PinDialog,
   // Utilities
   toast,
   getPluginIcon,

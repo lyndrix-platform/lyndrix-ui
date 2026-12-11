@@ -29,6 +29,8 @@ interface DialogProps {
   /** A press on the scrim closes the dialog. Off for flows that must not be lost. */
   dismissOnBackdrop?: boolean
   bodyClassName?: string
+  /** Extra class on the dialog panel. */
+  className?: string
 }
 
 /**
@@ -51,6 +53,7 @@ export default function Dialog({
   fill = false,
   dismissOnBackdrop = true,
   bodyClassName,
+  className = '',
 }: DialogProps) {
   const { t } = useTranslation('ui')
   const panelRef = useRef<HTMLDivElement>(null)
@@ -72,7 +75,7 @@ export default function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`lx-modal lx-dialog w-full ${WIDTH[size]} ${fill ? 'lx-dialog--fill' : ''}`}
+        className={`lx-modal lx-dialog w-full ${WIDTH[size]} ${fill ? 'lx-dialog--fill' : ''} ${className}`}
       >
         <div
           className={`flex items-start justify-between gap-4 pl-5 pr-3 pt-4 shrink-0 ${
