@@ -5,6 +5,13 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.12.1]
+
+### Fixed
+
+- **Sidebar:** the counter of the "Settings" entry cut its label off in a narrow
+  sidebar. It sits on the icon now.
+
 ## [1.12.0]
 
 Settings in one place, laid out like the settings of Home Assistant. Works with
