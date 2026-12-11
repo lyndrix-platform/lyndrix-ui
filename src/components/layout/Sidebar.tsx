@@ -242,18 +242,22 @@ function SettingsNavItem({ collapsed, count, broken }: { collapsed?: boolean; co
       title={collapsed ? (count ? `${label} – ${note}` : label) : undefined}
       aria-label={count ? `${label} – ${note}` : collapsed ? label : undefined}
       aria-current={current ? 'page' : undefined}
-      className={[baseItemCls, 'relative', collapsed ? 'justify-center' : '', current ? activeItemCls : inactiveItemCls].join(' ')}
+      className={[baseItemCls, collapsed ? 'justify-center' : '', current ? activeItemCls : inactiveItemCls].join(' ')}
     >
-      <Settings size={16} className="shrink-0" aria-hidden />
-      {!collapsed && <span className="truncate flex-1">{label}</span>}
-      {count > 0 &&
-        (collapsed ? (
-          <span className="absolute top-1 right-2 w-2 h-2 rounded-full" style={{ background: tone }} aria-hidden />
-        ) : (
-          <span className={`lx-badge ${broken ? 'lx-badge--down' : 'lx-badge--paused'} tabular-nums`} aria-hidden>
-            {count}
+      {/* The count sits on the icon: a badge at the end cut the label off in a narrow sidebar. */}
+      <span className="relative shrink-0 flex">
+        <Settings size={16} aria-hidden />
+        {count > 0 && (
+          <span
+            className="absolute -top-2 -right-2 min-w-[14px] h-[14px] px-[3px] rounded-full text-[9px] leading-none font-bold tabular-nums flex items-center justify-center"
+            style={{ background: tone, color: 'var(--lx-on-accent-text)' }}
+            aria-hidden
+          >
+            {count > 9 ? '9+' : count}
           </span>
-        ))}
+        )}
+      </span>
+      {!collapsed && <span className="truncate">{label}</span>}
     </Link>
   )
 }
