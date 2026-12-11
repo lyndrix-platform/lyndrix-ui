@@ -22,7 +22,7 @@ the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releas
 ### Notes
 
 - Texts can be passed as `labels`; without them the shell asks for `ui:pin.*`
-  and falls back to built-in German texts.
+  and falls back to English.
 
 ## [1.10.1]
 

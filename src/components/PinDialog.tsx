@@ -42,7 +42,7 @@ export interface PinDialogProps {
   maxLength?: number
   /** Close after this long without input. */
   idleMs?: number
-  /** Translations; anything missing comes from the shell's `ui:pin.*`. */
+  /** Translations; anything missing comes from the shell's `ui:pin.*`, else English. */
   labels?: Partial<PinDialogLabels>
 }
 
@@ -73,12 +73,12 @@ export default function PinDialog({
 }: PinDialogProps) {
   const { t } = useTranslation('ui')
   const text: PinDialogLabels = {
-    prompt: labels?.prompt ?? t('pin.prompt', { defaultValue: 'PIN eingeben' }),
-    entered: labels?.entered ?? t('pin.entered', { defaultValue: 'Eingabe vorhanden' }),
+    prompt: labels?.prompt ?? t('pin.prompt', { defaultValue: 'Enter PIN' }),
+    entered: labels?.entered ?? t('pin.entered', { defaultValue: 'Entry present' }),
     ok: labels?.ok ?? t('pin.ok', { defaultValue: 'OK' }),
-    delete: labels?.delete ?? t('pin.delete', { defaultValue: 'Löschen' }),
-    keypad: labels?.keypad ?? t('pin.keypad', { defaultValue: 'Ziffernfeld' }),
-    locked: labels?.locked ?? t('pin.locked', { defaultValue: 'Gesperrt' }),
+    delete: labels?.delete ?? t('pin.delete', { defaultValue: 'Delete' }),
+    keypad: labels?.keypad ?? t('pin.keypad', { defaultValue: 'Keypad' }),
+    locked: labels?.locked ?? t('pin.locked', { defaultValue: 'Locked' }),
   }
 
   const entry = useRef('')

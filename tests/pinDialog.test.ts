@@ -61,7 +61,7 @@ test('taps collect digits, OK hands them over once and clears the entry', () => 
   render()
   assert.equal(button('OK').disabled, true)
   for (const d of '2580') press(d)
-  press('Löschen')
+  press('Delete')
   press('7')
   press('OK')
   assert.deepEqual(submitted, ['2587'])
