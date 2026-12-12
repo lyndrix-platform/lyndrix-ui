@@ -159,7 +159,7 @@ export default function InfoSection(_: {
         />
         <div className="flex flex-wrap gap-2 mt-3">
           <StatusBadge ok={info?.vault_connected ?? null} label="Vault" />
-          <StatusBadge ok={info?.db_connected ?? null} label="Datenbank" />
+          <StatusBadge ok={info?.db_connected ?? null} label={t('boot.service.database', { defaultValue: 'Database' })} />
         </div>
       </Card>
 

@@ -5,6 +5,14 @@ All notable changes to the Lyndrix UI shell are recorded here. The format follow
 [Semantic Versioning](https://semver.org/). Releases before 1.9.0 are described in
 the [GitHub release notes](https://github.com/lyndrix-platform/lyndrix-ui/releases).
 
+## [1.12.2]
+
+### Fixed
+
+- **Settings, System info:** the database status badge said "Datenbank" in every
+  language. It uses the translated service name now (the catalog key
+  `boot.service.database`, served by core since before 1.13).
+
 ## [1.12.1]
 
 ### Fixed
